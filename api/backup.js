@@ -7,9 +7,6 @@ const LIKES_KEY = "guestbook:likes";
 const PREFIX = "guestbook/";
 const KEEP = 14;
 
-const unauthorised = () =>
-  Response.json({ success: false, error: "Unauthorized" }, { status: 401 });
-
 const parse = (raw) => {
   try {
     return typeof raw === "string" ? JSON.parse(raw) : raw;
@@ -18,25 +15,29 @@ const parse = (raw) => {
   }
 };
 
-export default async function handler(request) {
+// Node.js function: Vercel passes (req, res) here. @vercel/blob does not work
+// in the Edge runtime, and the backup only runs once a day, so Node is fine.
+export default async function handler(request, response) {
   const secret = process.env.CRON_SECRET;
   if (!secret) {
-    return Response.json(
-      { success: false, error: "CRON_SECRET is not configured" },
-      { status: 500 },
-    );
+    return response
+      .status(500)
+      .json({ success: false, error: "CRON_SECRET is not configured" });
   }
 
-  const header = request.headers.get("authorization");
-  const query = new URL(request.url).searchParams.get("secret");
-  if (header !== `Bearer ${secret}` && query !== secret) return unauthorised();
+  const header = request.headers?.authorization;
+  const query = request.query?.secret;
+  if (header !== `Bearer ${secret}` && query !== secret) {
+    return response
+      .status(401)
+      .json({ success: false, error: "Unauthorized" });
+  }
 
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   if (!token) {
-    return Response.json(
-      { success: false, error: "BLOB_READ_WRITE_TOKEN is not configured" },
-      { status: 500 },
-    );
+    return response
+      .status(500)
+      .json({ success: false, error: "BLOB_READ_WRITE_TOKEN is not configured" });
   }
 
   try {
@@ -73,7 +74,8 @@ export default async function handler(request) {
 
     const { blobs } = await list({ prefix: PREFIX, token, limit: 1000 });
     const sorted = [...blobs].sort(
-      (a, b) => new Date(a.uploadedAt).getTime() - new Date(b.uploadedAt).getTime(),
+      (a, b) =>
+        new Date(a.uploadedAt).getTime() - new Date(b.uploadedAt).getTime(),
     );
     const stale = sorted.slice(0, Math.max(0, sorted.length - KEEP));
     if (stale.length > 0) {
@@ -83,7 +85,7 @@ export default async function handler(request) {
       );
     }
 
-    return Response.json({
+    return response.status(200).json({
       success: true,
       notes: notes.length,
       url: blob.url,
@@ -91,9 +93,8 @@ export default async function handler(request) {
       kept: Math.min(sorted.length, KEEP),
     });
   } catch (error) {
-    return Response.json(
-      { success: false, error: error?.message || "Backup failed" },
-      { status: 500 },
-    );
+    return response
+      .status(500)
+      .json({ success: false, error: error?.message || "Backup failed" });
   }
 }
