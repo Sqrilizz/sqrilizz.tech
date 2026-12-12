@@ -94,14 +94,37 @@ const TROLL_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="4
   <circle cx="726" cy="66" r="5" fill="#34d399"/>
 </svg>`;
 
-function trollResponse(status = 403) {
+const RAID_IMAGE_PATH = "/raid.jpg";
+let raidImagePromise = null;
+
+function raidImage(origin) {
+  if (!raidImagePromise) {
+    raidImagePromise = fetch(new URL(RAID_IMAGE_PATH, origin))
+      .then((response) => (response.ok ? response.arrayBuffer() : null))
+      .catch(() => null);
+  }
+  return raidImagePromise;
+}
+
+async function trollResponse(status = 403, origin) {
+  const headers = {
+    "Cache-Control": "no-store",
+    "X-Robots-Tag": "noindex",
+  };
+
+  if (origin) {
+    const image = await raidImage(origin);
+    if (image) {
+      return new Response(image, {
+        status,
+        headers: { ...headers, "Content-Type": "image/jpeg" },
+      });
+    }
+  }
+
   return new Response(TROLL_SVG, {
     status,
-    headers: {
-      "Content-Type": "image/svg+xml; charset=utf-8",
-      "Cache-Control": "no-store",
-      "X-Robots-Tag": "noindex",
-    },
+    headers: { ...headers, "Content-Type": "image/svg+xml; charset=utf-8" },
   });
 }
 
@@ -742,7 +765,7 @@ export default async function handler(request) {
     }
 
     if (body.honeypot || looksLikeToken(body.name) || looksLikeToken(body.text)) {
-      return trollResponse(400);
+      return trollResponse(400, request.url);
     }
 
     if (isSpam(body.name, body.text) || containsBannedContent(body.name, body.text)) {
@@ -753,7 +776,7 @@ export default async function handler(request) {
     }
 
     if (!(await verifyTurnstile(body.turnstileToken, ip))) {
-      return trollResponse(403);
+      return trollResponse(403, request.url);
     }
 
     if (!(await takePostSlot(actor))) {
@@ -767,7 +790,7 @@ export default async function handler(request) {
     }
 
     if (!(await takeSubnetSlot(subnet))) {
-      return trollResponse(429);
+      return trollResponse(429, request.url);
     }
 
     const normalizedText = body.text.trim().toLowerCase().replace(/\s+/g, " ");
@@ -778,7 +801,7 @@ export default async function handler(request) {
           ex: 3600,
         });
         if (!fresh) {
-          return trollResponse(429);
+          return trollResponse(429, request.url);
         }
       } catch {}
     }
