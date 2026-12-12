@@ -11,14 +11,29 @@ function updateDocumentLanguage(language) {
   description?.setAttribute("content", i18n.t("metaDescription"));
 }
 
+const LANG_KEY = "sqrilizz:lang";
+
+function storedLanguage() {
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === "ru" || saved === "en") return saved;
+  } catch {}
+  return "en";
+}
+
 i18n.use(initReactI18next).init({
   resources: { en: { translation: en }, ru: { translation: ru } },
-  lng: "en",
+  lng: storedLanguage(),
   fallbackLng: "en",
   interpolation: { escapeValue: false },
 });
 
-i18n.on("languageChanged", updateDocumentLanguage);
+i18n.on("languageChanged", (language) => {
+  updateDocumentLanguage(language);
+  try {
+    localStorage.setItem(LANG_KEY, language.startsWith("ru") ? "ru" : "en");
+  } catch {}
+});
 updateDocumentLanguage(i18n.language);
 
 export default i18n;

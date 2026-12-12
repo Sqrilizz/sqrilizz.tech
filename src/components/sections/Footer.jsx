@@ -6,7 +6,7 @@ import {
 } from "../../context/SeasonContext";
 
 export default function Footer() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { isSeason, toggleSeason } = useSeason();
   const isJanuary = new Date().getMonth() === 0;
   const days = daysUntilNewYear();
@@ -14,9 +14,32 @@ export default function Footer() {
   return (
     <footer className="border-t border-zinc-900 py-8 px-6">
       <div className="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-3">
-        <span className="text-sm text-zinc-400">
-          sqrilizz · {new Date().getFullYear()}
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-zinc-400">
+            sqrilizz · {new Date().getFullYear()}
+          </span>
+
+          <span className="flex items-center gap-1 font-mono text-[11px]">
+            {["en", "ru"].map((lang) => {
+              const active = i18n.language?.startsWith(lang);
+              return (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => i18n.changeLanguage(lang)}
+                  aria-pressed={active}
+                  className={`cursor-pointer uppercase transition-colors ${
+                    active
+                      ? "text-zinc-200"
+                      : "text-zinc-500 hover:text-zinc-300"
+                  }`}
+                >
+                  {lang}
+                </button>
+              );
+            })}
+          </span>
+        </div>
 
         <div className="flex items-center gap-3">
           {isSeason && (
