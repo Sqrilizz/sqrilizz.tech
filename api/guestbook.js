@@ -94,16 +94,23 @@ const TROLL_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="4
   <circle cx="726" cy="66" r="5" fill="#34d399"/>
 </svg>`;
 
-const RAID_IMAGE_PATH = "/raid.jpg";
-let raidImagePromise = null;
+const RAID_ASSETS = [
+  { path: "/raid.mp4", type: "video/mp4" },
+  { path: "/raid.jpg", type: "image/jpeg" },
+];
 
-function raidImage(origin) {
-  if (!raidImagePromise) {
-    raidImagePromise = fetch(new URL(RAID_IMAGE_PATH, origin))
-      .then((response) => (response.ok ? response.arrayBuffer() : null))
-      .catch(() => null);
+const raidCache = new Map();
+
+function raidAsset(origin, asset) {
+  if (!raidCache.has(asset.path)) {
+    raidCache.set(
+      asset.path,
+      fetch(new URL(asset.path, origin))
+        .then((response) => (response.ok ? response.arrayBuffer() : null))
+        .catch(() => null),
+    );
   }
-  return raidImagePromise;
+  return raidCache.get(asset.path);
 }
 
 async function trollResponse(status = 403, origin) {
@@ -113,12 +120,14 @@ async function trollResponse(status = 403, origin) {
   };
 
   if (origin) {
-    const image = await raidImage(origin);
-    if (image) {
-      return new Response(image, {
-        status,
-        headers: { ...headers, "Content-Type": "image/jpeg" },
-      });
+    for (const asset of RAID_ASSETS) {
+      const body = await raidAsset(origin, asset);
+      if (body && body.byteLength > 0) {
+        return new Response(body, {
+          status,
+          headers: { ...headers, "Content-Type": asset.type },
+        });
+      }
     }
   }
 
