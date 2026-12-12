@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 const SECTIONS = ["about", "projects", "setup", "guestbook", "contact"];
+const QUIPS = ["notFoundQuip1", "notFoundQuip2", "notFoundQuip3"];
 
 export default function NotFound() {
   const { t } = useTranslation();
@@ -20,6 +21,9 @@ export default function NotFound() {
       meta.remove();
     };
   }, [t]);
+
+  const quip = t(QUIPS[Math.floor(Math.random() * QUIPS.length)]);
+  const path = window.location.pathname;
 
   const goSomewhere = () => {
     const section = SECTIONS[Math.floor(Math.random() * SECTIONS.length)];
@@ -57,30 +61,27 @@ export default function NotFound() {
           </button>
         </div>
 
-        <figure className="mt-12 max-w-[460px]">
-          <a
-            href="https://www.youtube.com/watch?v=z5fOuUCCi10"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t("notFoundVideoTitle")}
-            className="group relative block aspect-video overflow-hidden rounded-xl border border-zinc-800/70 bg-zinc-900"
-          >
+        <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-6">
+          <figure className="w-[190px] shrink-0 -rotate-2 self-start">
             <img
-              src="https://i.ytimg.com/vi/z5fOuUCCi10/hqdefault.jpg"
+              src="/raid.jpg"
               alt=""
+              width="640"
+              height="640"
               loading="lazy"
-              className="h-full w-full object-cover opacity-80 transition-opacity duration-300 group-hover:opacity-100"
+              className="w-full rounded-lg border border-zinc-800/70 opacity-90"
             />
-            <span className="absolute inset-0 grid place-items-center bg-black/25">
-              <span className="grid h-14 w-14 place-items-center rounded-full bg-white/90 pl-1 text-lg text-black transition-transform duration-300 group-hover:scale-105">
-                ▶
-              </span>
-            </span>
-          </a>
-          <figcaption className="mt-2 font-mono text-[11px] text-zinc-600">
-            {t("notFoundCaption")}
-          </figcaption>
-        </figure>
+          </figure>
+
+          <div className="min-w-0 pb-1">
+            <p className="truncate font-mono text-[11px] text-zinc-500">
+              GET <span className="text-zinc-300">{path}</span> → 404
+            </p>
+            <p className="mt-2 max-w-xs text-sm leading-relaxed text-zinc-400">
+              {quip}
+            </p>
+          </div>
+        </div>
       </div>
     </main>
   );
