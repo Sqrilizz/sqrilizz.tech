@@ -8,7 +8,11 @@
     "prebuild": "node scripts/fetch-play-build.mjs",
     "build": "vite build",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "verify": "npm run lint && npm run build",
+    "guestbook:backup": "node --env-file=.env.local scripts/backup-guestbook.mjs",
+    "guestbook:clean": "node --env-file=.env.local scripts/clean-guestbook.mjs",
+    "guestbook:restore": "node --env-file=.env.local scripts/restore-guestbook.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^1.5.0",
@@ -33,5 +37,8 @@
     "postcss": "^8.4.32",
     "tailwindcss": "^3.3.6",
     "vite": "^5.0.8"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }
