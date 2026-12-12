@@ -267,6 +267,7 @@ export default function ProjectsSection({ commits }) {
   const [loadError, setLoadError] = useState(false);
   const [query, setQuery] = useState("");
   const [language, setLanguage] = useState("all");
+  const [sortBy, setSortBy] = useState("recent");
   const [viewMode, setViewMode] = useState(() => {
     try {
       const stored = localStorage.getItem("projects_view_mode");
@@ -335,7 +336,20 @@ export default function ProjectsSection({ commits }) {
     return haystack.includes(search);
   };
 
-  const visibleProjects = displayProjects.filter(matchesFilters);
+  const visibleProjects = displayProjects
+    .filter(matchesFilters)
+    .sort((a, b) => {
+      if (sortBy === "stars") {
+        return (
+          (b.stars || 0) - (a.stars || 0) ||
+          new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0)
+        );
+      }
+      if (sortBy === "name") {
+        return a.title.localeCompare(b.title);
+      }
+      return new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0);
+    });
 
   const languages = [...new Set(projects.map((p) => p.language).filter(Boolean))]
     .map((name) => ({
@@ -469,15 +483,45 @@ export default function ProjectsSection({ commits }) {
             </motion.div>
 
             {viewMode === "list" && (
-              <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder={t("projectsSearch")}
-                  aria-label={t("projectsSearch")}
-                  className="h-10 w-full rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 font-mono text-xs text-zinc-200 placeholder:text-zinc-500 transition-colors focus:border-zinc-600 focus:outline-none sm:max-w-[220px]"
-                />
+              <div className="mb-4 flex flex-col gap-2.5">
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder={t("projectsSearch")}
+                    aria-label={t("projectsSearch")}
+                    className="h-10 w-full rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 font-mono text-xs text-zinc-200 placeholder:text-zinc-500 transition-colors focus:border-zinc-600 focus:outline-none sm:max-w-[200px]"
+                  />
+
+                  <div className="flex items-center gap-1.5 sm:ml-auto">
+                    <span className="font-mono text-[11px] text-zinc-500">
+                      {t("projectsSort")}
+                    </span>
+                    {[
+                      ["recent", t("projectsSortRecent")],
+                      ["stars", t("projectsSortStars")],
+                      ["name", t("projectsSortName")],
+                    ].map(([value, label]) => {
+                      const active = sortBy === value;
+                      return (
+                        <button
+                          key={value}
+                          type="button"
+                          onClick={() => setSortBy(value)}
+                          aria-pressed={active}
+                          className={`cursor-pointer rounded-md border px-2.5 py-1 font-mono text-[11px] transition-colors ${
+                            active
+                              ? "border-zinc-600 bg-zinc-800 text-zinc-100"
+                              : "border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
                 <div className="flex flex-wrap gap-1.5">
                   {["all", ...languages].map((item) => {

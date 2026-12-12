@@ -120,5 +120,9 @@
   "aboutWorkClaim": "делают ровно то, что написано",
   "projectsSearch": "поиск по проектам…",
   "projectsFilterAll": "все",
-  "projectsClearFilters": "сбросить фильтры"
+  "projectsClearFilters": "сбросить фильтры",
+  "projectsSortRecent": "новые",
+  "projectsSortStars": "звёзды",
+  "projectsSortName": "имя",
+  "projectsSort": "сортировка"
 }

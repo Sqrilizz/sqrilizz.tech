@@ -117,5 +117,9 @@
   "aboutWorkClaim": "actually work",
   "projectsSearch": "search projects…",
   "projectsFilterAll": "all",
-  "projectsClearFilters": "clear filters"
+  "projectsClearFilters": "clear filters",
+  "projectsSortRecent": "recent",
+  "projectsSortStars": "stars",
+  "projectsSortName": "name",
+  "projectsSort": "sort"
 }
