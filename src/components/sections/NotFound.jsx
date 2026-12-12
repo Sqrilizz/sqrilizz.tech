@@ -57,15 +57,26 @@ export default function NotFound() {
           </button>
         </div>
 
-        <figure className="mt-12 max-w-[260px] -rotate-1">
-          <img
-            src="/raid.jpg"
-            alt=""
-            width="640"
-            height="640"
-            loading="lazy"
-            className="w-full rounded-xl border border-zinc-800/70 opacity-90"
-          />
+        <figure className="mt-12 max-w-[460px]">
+          <a
+            href="https://www.youtube.com/watch?v=z5fOuUCCi10"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t("notFoundVideoTitle")}
+            className="group relative block aspect-video overflow-hidden rounded-xl border border-zinc-800/70 bg-zinc-900"
+          >
+            <img
+              src="https://i.ytimg.com/vi/z5fOuUCCi10/hqdefault.jpg"
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover opacity-80 transition-opacity duration-300 group-hover:opacity-100"
+            />
+            <span className="absolute inset-0 grid place-items-center bg-black/25">
+              <span className="grid h-14 w-14 place-items-center rounded-full bg-white/90 pl-1 text-lg text-black transition-transform duration-300 group-hover:scale-105">
+                ▶
+              </span>
+            </span>
+          </a>
           <figcaption className="mt-2 font-mono text-[11px] text-zinc-600">
             {t("notFoundCaption")}
           </figcaption>
