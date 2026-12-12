@@ -69,14 +69,21 @@ export default function NotFound() {
           >
             {t("notFoundRandom")}
           </button>
-          <a
-            href="https://www.youtube.com/watch?v=lTRiuFIWV54"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-11 items-center rounded-lg border border-transparent px-2 font-mono text-[11px] text-zinc-400 transition-colors hover:text-zinc-100"
-          >
-            {t("notFoundRadio")} ↗
-          </a>
+        </div>
+
+        <div className="mt-8 w-full max-w-[420px]">
+          <div className="aspect-video overflow-hidden rounded-xl border border-zinc-700/70 bg-zinc-950/70">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/lTRiuFIWV54?rel=0"
+              title={t("notFoundRadio")}
+              allow="autoplay; encrypted-media; picture-in-picture; clipboard-write"
+              allowFullScreen
+              className="h-full w-full"
+            />
+          </div>
+          <p className="mt-2 font-mono text-[11px] text-zinc-400">
+            {t("notFoundCaption")}
+          </p>
         </div>
 
         <p className="mt-10 truncate font-mono text-[11px] text-zinc-400">

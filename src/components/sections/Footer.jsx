@@ -1,11 +1,11 @@
-import { Music2, Snowflake } from "lucide-react";
+import { Snowflake } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   daysUntilNewYear,
   useSeason,
 } from "../../context/SeasonContext";
 
-export default function Footer({ onOpenLofi, lofiOpen }) {
+export default function Footer() {
   const { t, i18n } = useTranslation();
   const { isSeason, toggleSeason } = useSeason();
   const isJanuary = new Date().getMonth() === 0;
@@ -42,22 +42,6 @@ export default function Footer({ onOpenLofi, lofiOpen }) {
         </div>
 
         <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onOpenLofi}
-            aria-pressed={lofiOpen}
-            aria-label={t("lofiTitle")}
-            title={t("lofiTitle")}
-            className={`inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-lg border px-3 font-mono text-[11px] transition-colors ${
-              lofiOpen
-                ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-300"
-                : "border-zinc-800 text-zinc-500 hover:border-zinc-700 hover:text-zinc-300"
-            }`}
-          >
-            <Music2 size={12} aria-hidden="true" />
-            <span className="hidden sm:inline">lofi</span>
-          </button>
-
           {isSeason && (
             <span className="text-[11px] font-mono text-amber-300/85">
               {isJanuary
