@@ -31,9 +31,19 @@ export default function NotFound() {
   };
 
   return (
-    <main className="flex min-h-screen items-center px-6 py-20">
-      <div className="mx-auto w-full max-w-3xl">
-        <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-500">
+    <main className="relative flex min-h-screen items-center overflow-hidden px-6 py-20">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <img
+          src="/404.gif"
+          alt=""
+          className="h-full w-full object-cover opacity-45 motion-reduce:hidden"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/85 to-zinc-950/35" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-zinc-950 to-transparent" />
+      </div>
+
+      <div className="relative mx-auto w-full max-w-3xl">
+        <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-400">
           404
         </span>
 
@@ -41,47 +51,40 @@ export default function NotFound() {
           {t("notFoundTitle")}
         </h1>
 
-        <p className="mt-4 max-w-md text-sm leading-relaxed text-zinc-400">
+        <p className="mt-4 max-w-md text-sm leading-relaxed text-zinc-300">
           {t("notFoundText")}
         </p>
 
         <div className="mt-8 flex flex-wrap items-center gap-2">
           <a
             href="/"
-            className="inline-flex h-11 items-center rounded-lg border border-zinc-700 bg-zinc-900/60 px-4 font-mono text-[11px] uppercase tracking-wider text-zinc-100 transition-colors hover:border-zinc-600 hover:bg-zinc-800"
+            className="inline-flex h-11 items-center rounded-lg border border-zinc-600 bg-zinc-100/95 px-4 font-mono text-[11px] uppercase tracking-wider text-zinc-950 transition-colors hover:bg-white"
           >
             {t("notFoundBack")}
           </a>
           <button
             type="button"
             onClick={goSomewhere}
-            className="inline-flex h-11 cursor-pointer items-center rounded-lg border border-zinc-800 px-4 font-mono text-[11px] uppercase tracking-wider text-zinc-400 transition-colors hover:border-zinc-700 hover:text-zinc-200"
+            className="inline-flex h-11 cursor-pointer items-center rounded-lg border border-zinc-700 bg-zinc-950/60 px-4 font-mono text-[11px] uppercase tracking-wider text-zinc-200 backdrop-blur-sm transition-colors hover:border-zinc-500 hover:text-white"
           >
             {t("notFoundRandom")}
           </button>
+          <a
+            href="https://www.youtube.com/watch?v=lTRiuFIWV54"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-11 items-center rounded-lg border border-transparent px-2 font-mono text-[11px] text-zinc-400 transition-colors hover:text-zinc-100"
+          >
+            {t("notFoundRadio")} ↗
+          </a>
         </div>
 
-        <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-6">
-          <figure className="w-[190px] shrink-0 -rotate-2 self-start">
-            <img
-              src="/raid.jpg"
-              alt=""
-              width="640"
-              height="640"
-              loading="lazy"
-              className="w-full rounded-lg border border-zinc-800/70 opacity-90"
-            />
-          </figure>
-
-          <div className="min-w-0 pb-1">
-            <p className="truncate font-mono text-[11px] text-zinc-500">
-              GET <span className="text-zinc-300">{path}</span> → 404
-            </p>
-            <p className="mt-2 max-w-xs text-sm leading-relaxed text-zinc-400">
-              {quip}
-            </p>
-          </div>
-        </div>
+        <p className="mt-10 truncate font-mono text-[11px] text-zinc-400">
+          GET <span className="text-zinc-200">{path}</span> → 404
+        </p>
+        <p className="mt-1 max-w-sm text-sm leading-relaxed text-zinc-400">
+          {quip}
+        </p>
       </div>
     </main>
   );

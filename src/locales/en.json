@@ -128,5 +128,8 @@
   "notFoundRandom": "somewhere else",
   "notFoundQuip1": "the route is gone, the iron stayed.",
   "notFoundQuip2": "nothing to render here. send me a link that exists.",
-  "notFoundQuip3": "the 404 page is more honest than most 200s."
+  "notFoundQuip3": "the 404 page is more honest than most 200s.",
+  "notFoundRadio": "Lofi radio",
+  "lofiTitle": "lofi radio",
+  "lofiClose": "close player"
 }
