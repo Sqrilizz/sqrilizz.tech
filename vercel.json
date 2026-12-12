@@ -75,5 +75,11 @@
       "source": "/((?!api/|play(?:/|$)).*)",
       "destination": "/index.html"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/backup",
+      "schedule": "0 3 * * *"
+    }
   ]
 }

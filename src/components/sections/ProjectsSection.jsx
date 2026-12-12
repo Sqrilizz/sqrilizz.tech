@@ -384,7 +384,7 @@ export default function ProjectsSection({ commits }) {
       <div className="max-w-3xl mx-auto">
         <div className="flex items-center justify-between mb-8">
           <motion.h2
-            className="text-2xl font-semibold text-white"
+            className="text-[26px] font-semibold tracking-[-0.01em] text-white"
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}

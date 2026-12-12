@@ -68,6 +68,10 @@ function playDirectoryPlugin() {
 
 export default defineConfig({
   plugins: [react(), localApiPlugin(), playDirectoryPlugin()],
+  server: {
+    // temporary public previews via cloudflared quick tunnels
+    allowedHosts: [".trycloudflare.com"],
+  },
   build: {
     sourcemap: true,
   },

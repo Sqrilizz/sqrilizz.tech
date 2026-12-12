@@ -6,6 +6,17 @@ export const config = {
 
 const VISITOR_EXPIRATION_SECONDS = 86400;
 
+const IP_SALT = process.env.IP_HASH_SALT || "sqrilizz-visitor";
+
+async function hashKey(value) {
+  const bytes = new TextEncoder().encode(`${IP_SALT}:${value}`);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .slice(0, 10)
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 function getClientIp(request) {
   const realIp = request.headers.get("x-real-ip");
   if (realIp) return realIp.trim();
@@ -17,7 +28,8 @@ function getClientIp(request) {
 export default async function handler(request) {
   try {
     const ip = getClientIp(request);
-    const visitorKey = `visitor:${ip}`;
+    // Never store raw addresses: the dedupe key is a salted hash.
+    const visitorKey = `visitor:${await hashKey(ip)}`;
 
     const isNewVisitor = await kv.set(visitorKey, "1", {
       nx: true,

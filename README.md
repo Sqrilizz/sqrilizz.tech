@@ -105,6 +105,31 @@ KV_REST_API_TOKEN=
 Without KV the guestbook falls back to an in-memory store, which is enough for
 local UI work but resets when the dev server restarts.
 
+## Maintenance
+
+Daily guestbook dumps land in Vercel Blob under `guestbook/` (cron at 03:00,
+last 14 kept). The endpoint is protected by `CRON_SECRET`.
+
+```bash
+# manual backup
+curl -H "Authorization: Bearer $CRON_SECRET" https://www.sqrilizz.tech/api/backup
+
+# list / restore a dump (secrets are stripped, so restored notes get new ones)
+node --env-file=.env.local scripts/restore-guestbook.mjs guestbook/2026-12-12T03-00-00-000Z.json
+node --env-file=.env.local scripts/restore-guestbook.mjs https://…blob… --clear
+```
+
+`scripts/clean-guestbook.mjs` lists, filters and wipes notes:
+
+```bash
+node --env-file=.env.local scripts/clean-guestbook.mjs                 # dry run
+node --env-file=.env.local scripts/clean-guestbook.mjs --all --apply   # wipe
+node --env-file=.env.local scripts/clean-guestbook.mjs --match=/^request\d+/i --apply
+```
+
+Visitor dedupe keys and guestbook rate-limit keys store a salted SHA-256 of the
+IP, never the address. Set `IP_HASH_SALT` in production.
+
 ## Playable web build
 
 `/play/` is a static landing page that warns about the download and links to the

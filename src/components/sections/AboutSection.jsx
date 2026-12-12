@@ -29,7 +29,7 @@ export default function AboutSection() {
     <section id="about" className="py-20 px-6">
       <div className="max-w-3xl mx-auto">
         <motion.h2
-          className="text-2xl font-semibold text-white mb-8"
+          className="text-[26px] font-semibold tracking-[-0.01em] text-white mb-8"
           {...fadeUp}
         >
           {t("aboutTitle")}

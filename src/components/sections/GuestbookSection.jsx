@@ -367,7 +367,7 @@ export default function GuestbookSection() {
         <div className="mb-5 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="text-2xl font-semibold tracking-tight text-white">
+              <h2 className="text-[26px] font-semibold tracking-[-0.01em] text-white">
                 {t("guestbook")}
               </h2>
               {!loading && !loadError && (

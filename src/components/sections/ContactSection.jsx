@@ -68,7 +68,7 @@ export default function ContactSection() {
     <section id="contact" className="py-20 px-6">
       <div className="mx-auto max-w-3xl">
         <motion.h2
-          className="mb-8 text-2xl font-semibold text-white"
+          className="mb-8 text-[26px] font-semibold tracking-[-0.01em] text-white"
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}

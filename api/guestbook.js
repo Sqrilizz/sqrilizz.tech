@@ -9,6 +9,9 @@ const LEGACY_KEY = "guestbook:messages";
 const MIGRATED_KEY = "guestbook:migrated:v2";
 const MAX_NOTES = 40;
 const POST_COOLDOWN_SECONDS = 15;
+const POST_SUBNET_LIMIT = 3;
+const POST_SUBNET_WINDOW_SECONDS = 600;
+const LIKED_TTL_SECONDS = 60 * 60 * 24 * 30;
 
 const ALLOWED_COLORS = ["yellow", "mint", "sky", "rose", "lavender"];
 
@@ -23,6 +26,8 @@ let migrationAttempted = false;
 
 const likedKey = (id) => `guestbook:liked:${id}`;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+const BOT_NAME_PATTERN = /^(?:request|test|user|guest|admin|nick|bot)\d{2,}$/i;
 
 const BANNED_PATTERNS = [
   /n+[i1!|l]+g+[e3a4r]+/i,
@@ -49,6 +54,28 @@ function getClientIp(request) {
   return "127.0.0.1";
 }
 
+const IP_SALT = process.env.IP_HASH_SALT || "sqrilizz-guestbook";
+
+async function hashKey(value) {
+  const bytes = new TextEncoder().encode(`${IP_SALT}:${value}`);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .slice(0, 10)
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function subnetOf(ip) {
+  if (ip.includes(".")) {
+    const parts = ip.split(".");
+    return parts.length === 4 ? `${parts[0]}.${parts[1]}.${parts[2]}.0` : ip;
+  }
+  if (ip.includes(":")) {
+    return `${ip.split(":").slice(0, 4).join(":")}::`;
+  }
+  return ip;
+}
+
 function containsBannedContent(name, text) {
   const combined = `${name} ${text}`.toLowerCase();
   if (URL_PATTERN.test(combined)) return true;
@@ -64,6 +91,7 @@ function isSpam(name, text) {
   const cleanText = text.trim();
   if (cleanName.length < 2 || cleanName.length > 30) return true;
   if (cleanText.length < 2 || cleanText.length > 160) return true;
+  if (BOT_NAME_PATTERN.test(cleanName)) return true;
   if (/<[^>]*>/.test(cleanText)) return true;
   if (/^(.)\1{4,}$/.test(cleanText.replace(/\s+/g, ""))) return true;
   const uniqueChars = new Set(cleanText.toLowerCase().replace(/\s/g, ""));
@@ -293,7 +321,7 @@ async function removeNoteRecord(id) {
   }
 }
 
-async function addLike(noteId, ip) {
+async function addLike(noteId, actor) {
   const note = await getNote(noteId);
   if (!note) return { status: 404, error: "Note not found" };
 
@@ -302,14 +330,19 @@ async function addLike(noteId, ip) {
 
   try {
     await kv.hsetnx(LIKES_KEY, field, fallback);
-    const added = await kv.sadd(likedKey(field), ip);
+    const added = await kv.sadd(likedKey(field), actor);
+    if (added) {
+      try {
+        await kv.expire(likedKey(field), LIKED_TTL_SECONDS);
+      } catch {}
+    }
     const likes = added
       ? await kv.hincrby(LIKES_KEY, field, 1)
       : await kv.hget(LIKES_KEY, field);
 
     return { likes: Math.max(0, Number(likes ?? fallback) || 0) };
   } catch {
-    const key = `${ip}:${field}`;
+    const key = `${actor}:${field}`;
     if (!memory.liked.has(key)) {
       memory.liked.add(key);
       memory.likes.set(field, fallback + 1);
@@ -324,7 +357,7 @@ async function addLike(noteId, ip) {
   }
 }
 
-async function removeLike(noteId, ip) {
+async function removeLike(noteId, actor) {
   const note = await getNote(noteId);
   if (!note) return { status: 404, error: "Note not found" };
 
@@ -333,7 +366,7 @@ async function removeLike(noteId, ip) {
 
   try {
     await kv.hsetnx(LIKES_KEY, field, fallback);
-    const removed = await kv.srem(likedKey(field), ip);
+    const removed = await kv.srem(likedKey(field), actor);
     const likes = removed
       ? await kv.hincrby(LIKES_KEY, field, -1)
       : await kv.hget(LIKES_KEY, field);
@@ -345,7 +378,7 @@ async function removeLike(noteId, ip) {
 
     return { likes: normalized };
   } catch {
-    const key = `${ip}:${field}`;
+    const key = `${actor}:${field}`;
     if (memory.liked.has(key)) {
       memory.liked.delete(key);
       memory.likes.set(field, Math.max(0, fallback - 1));
@@ -360,18 +393,31 @@ async function removeLike(noteId, ip) {
   }
 }
 
-async function takePostSlot(ip) {
+async function takePostSlot(actor) {
   try {
-    const allowed = await kv.set(`guestbook:post:${ip}`, "1", {
+    const allowed = await kv.set(`guestbook:post:${actor}`, "1", {
       nx: true,
       ex: POST_COOLDOWN_SECONDS,
     });
     return Boolean(allowed);
   } catch {
     const now = Date.now();
-    const until = memory.posts.get(ip) || 0;
+    const until = memory.posts.get(actor) || 0;
     if (until > now) return false;
-    memory.posts.set(ip, now + POST_COOLDOWN_SECONDS * 1000);
+    memory.posts.set(actor, now + POST_COOLDOWN_SECONDS * 1000);
+    return true;
+  }
+}
+
+async function takeSubnetSlot(subnet) {
+  const key = `guestbook:postnet:${subnet}`;
+  try {
+    const count = await kv.incr(key);
+    if (count === 1) {
+      await kv.expire(key, POST_SUBNET_WINDOW_SECONDS);
+    }
+    return count <= POST_SUBNET_LIMIT;
+  } catch {
     return true;
   }
 }
@@ -468,6 +514,8 @@ export default async function handler(request) {
     }
 
     const ip = getClientIp(request);
+    const actor = await hashKey(ip);
+    const subnet = await hashKey(subnetOf(ip));
 
     if (body.action === "move") {
       const id = Number(body.id);
@@ -525,8 +573,8 @@ export default async function handler(request) {
 
       const result =
         body.action === "like"
-          ? await addLike(id, ip)
-          : await removeLike(id, ip);
+          ? await addLike(id, actor)
+          : await removeLike(id, actor);
 
       if (result.error) {
         return Response.json(
@@ -635,7 +683,7 @@ export default async function handler(request) {
       );
     }
 
-    if (!(await takePostSlot(ip))) {
+    if (!(await takePostSlot(actor))) {
       return Response.json(
         {
           success: false,
@@ -643,6 +691,35 @@ export default async function handler(request) {
         },
         { status: 429 },
       );
+    }
+
+    if (!(await takeSubnetSlot(subnet))) {
+      return Response.json(
+        {
+          success: false,
+          error: "Too many notes from this network, try again later",
+        },
+        { status: 429 },
+      );
+    }
+
+    const normalizedText = body.text.trim().toLowerCase().replace(/\s+/g, " ");
+    if (normalizedText.length >= 12) {
+      try {
+        const fresh = await kv.set(`guestbook:text:${await hashKey(normalizedText)}`, "1", {
+          nx: true,
+          ex: 3600,
+        });
+        if (!fresh) {
+          return Response.json(
+            {
+              success: false,
+              error: "This exact message was already posted",
+            },
+            { status: 429 },
+          );
+        }
+      } catch {}
     }
 
     let id = Date.now() * 100 + Math.floor(Math.random() * 100);

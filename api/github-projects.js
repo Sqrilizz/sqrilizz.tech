@@ -49,13 +49,30 @@ export default async function handler() {
       throw new Error("Empty repository list");
     }
 
+    // Cache only the fields the site renders: the raw GitHub payload is ~5x
+    // larger and every kilobyte here is paid Redis memory.
+    const compact = repos.map((repo) => ({
+      name: repo.name,
+      fork: repo.fork,
+      html_url: repo.html_url,
+      description: repo.description,
+      stargazers_count: repo.stargazers_count,
+      language: repo.language,
+      topics: repo.topics || [],
+      owner: {
+        login: repo.owner?.login,
+        avatar_url: repo.owner?.avatar_url,
+      },
+      updated_at: repo.updated_at,
+    }));
+
     try {
-      await kv.set(CACHE_KEY, { at: Date.now(), data: repos }, {
+      await kv.set(CACHE_KEY, { at: Date.now(), data: compact }, {
         ex: CACHE_TTL_SECONDS,
       });
     } catch {}
 
-    return respond(repos, 200, { "X-Cache": "miss" });
+    return respond(compact, 200, { "X-Cache": "miss" });
   } catch {
     if (cached?.data) {
       return respond(cached.data, 200, { "X-Cache": "stale" });

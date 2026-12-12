@@ -142,7 +142,7 @@ export default function SetupSection() {
     <section id="setup" className="py-20 px-6">
       <div className="max-w-3xl mx-auto">
         <motion.div {...fadeUp} className="mb-8">
-          <h2 className="text-2xl font-semibold text-white">
+          <h2 className="text-[26px] font-semibold tracking-[-0.01em] text-white">
             {t("setupTitle")}
           </h2>
         </motion.div>

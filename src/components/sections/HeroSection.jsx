@@ -185,7 +185,7 @@ export default function HeroSection({ commits }) {
           </div>
 
           <div>
-            <h1 className="hero-name text-5xl md:text-6xl font-medium tracking-tight text-white">
+            <h1 className="hero-name text-[52px] font-semibold leading-[1.05] tracking-[-0.035em] text-white md:text-[68px]">
               Matvei
             </h1>
             <p className="mt-2 h-5 font-mono text-sm text-zinc-400">
