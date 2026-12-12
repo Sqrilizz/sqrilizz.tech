@@ -94,10 +94,7 @@ const TROLL_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="4
   <circle cx="726" cy="66" r="5" fill="#34d399"/>
 </svg>`;
 
-const RAID_ASSETS = [
-  { path: "/raid.mp4", type: "video/mp4" },
-  { path: "/raid.jpg", type: "image/jpeg" },
-];
+const RAID_ASSETS = [{ path: "/raid.jpg", type: "image/jpeg" }];
 
 const raidCache = new Map();
 
