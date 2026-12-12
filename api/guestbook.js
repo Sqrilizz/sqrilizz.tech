@@ -85,6 +85,39 @@ function containsBannedContent(name, text) {
   return false;
 }
 
+const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET_KEY;
+const TURNSTILE_VERIFY =
+  "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+
+async function verifyTurnstile(token, ip) {
+  if (!TURNSTILE_SECRET) return true;
+  if (typeof token !== "string" || token.length < 10) return false;
+
+  try {
+    const body = new URLSearchParams({
+      secret: TURNSTILE_SECRET,
+      response: token,
+      remoteip: ip,
+    });
+    const response = await fetch(TURNSTILE_VERIFY, { method: "POST", body });
+    if (!response.ok) return false;
+    const result = await response.json();
+    return Boolean(result.success);
+  } catch {
+    return false;
+  }
+}
+
+function looksLikeToken(value) {
+  const clean = String(value || "").trim();
+  if (clean.length < 6 || /\s/.test(clean)) return false;
+  if (!/^[A-Za-z0-9]+$/.test(clean)) return false;
+  const hasDigit = /\d/.test(clean);
+  const hasUpper = /[A-Z]/.test(clean);
+  const hasLower = /[a-z]/.test(clean);
+  return hasDigit && hasUpper && hasLower;
+}
+
 function isSpam(name, text) {
   if (typeof name !== "string" || typeof text !== "string") return true;
   const cleanName = name.trim();
@@ -92,6 +125,7 @@ function isSpam(name, text) {
   if (cleanName.length < 2 || cleanName.length > 30) return true;
   if (cleanText.length < 2 || cleanText.length > 160) return true;
   if (BOT_NAME_PATTERN.test(cleanName)) return true;
+  if (looksLikeToken(cleanName) || looksLikeToken(cleanText)) return true;
   if (/<[^>]*>/.test(cleanText)) return true;
   if (/^(.)\1{4,}$/.test(cleanText.replace(/\s+/g, ""))) return true;
   const uniqueChars = new Set(cleanText.toLowerCase().replace(/\s/g, ""));
@@ -679,6 +713,16 @@ export default async function handler(request) {
     ) {
       return Response.json(
         { success: false, error: "Content not allowed" },
+        { status: 400 },
+      );
+    }
+
+    if (!(await verifyTurnstile(body.turnstileToken, ip))) {
+      return Response.json(
+        {
+          success: false,
+          error: "Verification failed, please try again",
+        },
         { status: 400 },
       );
     }

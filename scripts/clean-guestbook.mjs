@@ -11,7 +11,13 @@ const args = process.argv.slice(2);
 const apply = args.includes("--apply");
 const wipe = args.includes("--all");
 const matchArg = args.find((arg) => arg.startsWith("--match="));
-const match = matchArg ? new RegExp(matchArg.slice("--match=".length), "i") : null;
+const parsePattern = (raw) => {
+  if (!raw) return null;
+  const literal = raw.match(/^\/(.*)\/([a-z]*)$/i);
+  return literal ? new RegExp(literal[1], literal[2]) : new RegExp(raw, "i");
+};
+
+const match = matchArg ? parsePattern(matchArg.slice("--match=".length)) : null;
 
 const call = async (command) => {
   const response = await fetch(url, {

@@ -11,6 +11,10 @@ import {
 import { useSeason } from "../../context/SeasonContext";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import * as guestbookApi from "../guestbook/api";
+import {
+  getTurnstileToken,
+  turnstileEnabled,
+} from "../../utils/turnstile";
 import ConfirmDialog from "../guestbook/ConfirmDialog";
 import ConfettiBurst from "../guestbook/ConfettiBurst";
 import NoteComposer from "../guestbook/NoteComposer";
@@ -265,6 +269,12 @@ export default function GuestbookSection() {
         setComposer(null);
         pushToast(t("guestbookUpdated"));
       } else {
+        let turnstileToken = null;
+        if (turnstileEnabled) {
+          turnstileToken = await getTurnstileToken();
+          if (!turnstileToken) throw new Error("Verification failed");
+        }
+
         const position = pickFreePosition(notes, text);
         const rotation = Math.floor(Math.random() * 7) - 3;
         const data = await guestbookApi.createNote({
@@ -274,6 +284,7 @@ export default function GuestbookSection() {
           x: position.x,
           y: position.y,
           rotation,
+          turnstileToken,
         });
         const created = normalizeNote(
           {
