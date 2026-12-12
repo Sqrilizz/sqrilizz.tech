@@ -85,6 +85,26 @@ function containsBannedContent(name, text) {
   return false;
 }
 
+const TROLL_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="420" viewBox="0 0 800 420">
+  <rect width="800" height="420" fill="#09090b"/>
+  <rect x="1" y="1" width="798" height="418" fill="none" stroke="#27272a"/>
+  <text x="64" y="196" font-family="Georgia, 'Times New Roman', serif" font-size="76" fill="#fafafa">not today</text>
+  <text x="64" y="246" font-family="ui-monospace, Menlo, monospace" font-size="16" fill="#71717a">the guestbook has standards</text>
+  <text x="64" y="352" font-family="ui-monospace, Menlo, monospace" font-size="13" fill="#3f3f46">403 · sqrilizz.tech</text>
+  <circle cx="726" cy="66" r="5" fill="#34d399"/>
+</svg>`;
+
+function trollResponse(status = 403) {
+  return new Response(TROLL_SVG, {
+    status,
+    headers: {
+      "Content-Type": "image/svg+xml; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Robots-Tag": "noindex",
+    },
+  });
+}
+
 const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET_KEY;
 const TURNSTILE_ACTION = "guestbook";
 const TURNSTILE_HOSTNAMES = new Set(
@@ -721,11 +741,11 @@ export default async function handler(request) {
       });
     }
 
-    if (
-      body.honeypot ||
-      isSpam(body.name, body.text) ||
-      containsBannedContent(body.name, body.text)
-    ) {
+    if (body.honeypot || looksLikeToken(body.name) || looksLikeToken(body.text)) {
+      return trollResponse(400);
+    }
+
+    if (isSpam(body.name, body.text) || containsBannedContent(body.name, body.text)) {
       return Response.json(
         { success: false, error: "Content not allowed" },
         { status: 400 },
@@ -733,13 +753,7 @@ export default async function handler(request) {
     }
 
     if (!(await verifyTurnstile(body.turnstileToken, ip))) {
-      return Response.json(
-        {
-          success: false,
-          error: "Verification failed, please try again",
-        },
-        { status: 400 },
-      );
+      return trollResponse(403);
     }
 
     if (!(await takePostSlot(actor))) {
@@ -753,13 +767,7 @@ export default async function handler(request) {
     }
 
     if (!(await takeSubnetSlot(subnet))) {
-      return Response.json(
-        {
-          success: false,
-          error: "Too many notes from this network, try again later",
-        },
-        { status: 429 },
-      );
+      return trollResponse(429);
     }
 
     const normalizedText = body.text.trim().toLowerCase().replace(/\s+/g, " ");
@@ -770,13 +778,7 @@ export default async function handler(request) {
           ex: 3600,
         });
         if (!fresh) {
-          return Response.json(
-            {
-              success: false,
-              error: "This exact message was already posted",
-            },
-            { status: 429 },
-          );
+          return trollResponse(429);
         }
       } catch {}
     }
