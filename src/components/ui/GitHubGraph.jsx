@@ -78,6 +78,8 @@ export default function GitHubGraph({ commits }) {
       .catch(() => {});
 
     return () => stopSnake();
+    // Runs once on mount: the snake is started from the fetched grid.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const stopSnake = () => {

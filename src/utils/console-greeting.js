@@ -1,5 +1,3 @@
-const MONO = "font-family:ui-monospace,SFMono-Regular,Menlo,monospace";
-
 function printImage(url, height = 96, width = null) {
   return fetch(url)
     .then((response) => response.blob())

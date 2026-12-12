@@ -30,13 +30,16 @@ export default function NoteComposer({
   const [localError, setLocalError] = useState("");
 
   closeRef.current = onClose;
+  const initialNameRef = useRef(name);
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     const previousFocus = document.activeElement;
     document.body.style.overflow = "hidden";
 
-    const focusTarget = name.trim() ? textRef.current : nameRef.current;
+    const focusTarget = initialNameRef.current.trim()
+      ? textRef.current
+      : nameRef.current;
     focusTarget?.focus();
 
     const handleKeyDown = (event) => {

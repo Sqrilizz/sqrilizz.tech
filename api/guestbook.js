@@ -198,7 +198,7 @@ function isSpam(name, text) {
 }
 
 function sanitizeNoteForPublic(note) {
-  const { secret, ...publicData } = note;
+  const { secret: _secret, ...publicData } = note;
   return publicData;
 }
 

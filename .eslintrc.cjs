@@ -17,8 +17,15 @@ module.exports = {
   rules: {
     'react/react-in-jsx-scope': 'off',
     'react/jsx-uses-vars': 'error',
-    'no-unused-vars': 'off',
-    'react-hooks/exhaustive-deps': 'off',
+    'no-unused-vars': [
+      'error',
+      {
+        varsIgnorePattern: '^_',
+        argsIgnorePattern: '^_',
+        ignoreRestSiblings: true,
+      },
+    ],
+    'react-hooks/exhaustive-deps': 'warn',
     'no-empty': ['error', { allowEmptyCatch: true }],
   },
 }
