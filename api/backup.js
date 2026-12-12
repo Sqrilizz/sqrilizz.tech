@@ -36,7 +36,16 @@ export default async function handler(request, response) {
   }
 
   if (header !== `Bearer ${secret}` && query !== secret) {
-    return send(401, { success: false, error: "Unauthorized" });
+    return send(401, {
+      success: false,
+      error: "Unauthorized",
+      debug: {
+        hasHeader: Boolean(header),
+        headerLen: String(header || "").length,
+        secretLen: String(secret || "").length,
+        queryLen: String(query || "").length,
+      },
+    });
   }
 
   const token = process.env.BLOB_READ_WRITE_TOKEN;
