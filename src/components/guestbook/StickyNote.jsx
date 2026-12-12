@@ -171,13 +171,17 @@ export default function StickyNote({
             </motion.span>
             <span className="font-mono text-[11px]">{note.likes || 0}</span>
           </button>
-          <span className="truncate font-semibold">{note.name}</span>
+          <span className="min-w-0 flex-1 truncate font-semibold">
+            {note.name}
+          </span>
           {note.editedAt && (
             <span
-              className="shrink-0 font-mono text-[10px] opacity-60"
-              title={new Date(note.editedAt).toLocaleString(locale)}
+              className="shrink-0 opacity-50"
+              title={`${t("guestbookEdited")} ${new Date(
+                note.editedAt,
+              ).toLocaleString(locale)}`}
             >
-              · {t("guestbookEdited")}
+              <Pencil size={9} aria-hidden="true" />
             </span>
           )}
         </div>
