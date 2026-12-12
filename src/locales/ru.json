@@ -124,5 +124,10 @@
   "projectsSortRecent": "новые",
   "projectsSortStars": "звёзды",
   "projectsSortName": "имя",
-  "projectsSort": "сортировка"
+  "projectsSort": "сортировка",
+  "notFoundTitle": "страница ушла погулять",
+  "notFoundText": "По этому адресу ничего нет. Утюг, впрочем, в порядке.",
+  "notFoundBack": "на главную",
+  "notFoundRandom": "куда-нибудь",
+  "notFoundCaption": "единственное, что тут ждёт"
 }

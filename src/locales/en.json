@@ -121,5 +121,10 @@
   "projectsSortRecent": "recent",
   "projectsSortStars": "stars",
   "projectsSortName": "name",
-  "projectsSort": "sort"
+  "projectsSort": "sort",
+  "notFoundTitle": "this page wandered off",
+  "notFoundText": "Nothing lives at this address. The iron, however, is doing fine.",
+  "notFoundBack": "back home",
+  "notFoundRandom": "somewhere else",
+  "notFoundCaption": "the only thing waiting here"
 }
