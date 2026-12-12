@@ -130,5 +130,9 @@
   "notFoundQuip2": "nothing to render here. send me a link that exists.",
   "notFoundQuip3": "the 404 page is more honest than most 200s.",
   "notFoundRadio": "Lofi Girl — 1 A.M Study Session",
-  "notFoundCaption": "the only thing on this page"
+  "notFoundCaption": "the only thing on this page",
+  "notFoundLabel": "page missing",
+  "notFoundLost_one": "{{count}} person got lost here",
+  "notFoundLost_other": "{{count}} people got lost here",
+  "notFoundCounting": "counting visitors…"
 }

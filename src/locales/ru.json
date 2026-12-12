@@ -133,5 +133,10 @@
   "notFoundQuip2": "рендерить тут нечего. кинь ссылку, которая существует.",
   "notFoundQuip3": "эта 404 честнее половины страниц с кодом 200.",
   "notFoundRadio": "Lofi Girl — 1 A.M Study Session",
-  "notFoundCaption": "единственное, что тут есть"
+  "notFoundCaption": "единственное, что тут есть",
+  "notFoundLabel": "страница отсутствует",
+  "notFoundLost_one": "{{count}} человек заблудился здесь",
+  "notFoundLost_few": "{{count}} человека заблудились здесь",
+  "notFoundLost_many": "{{count}} человек заблудились здесь",
+  "notFoundCounting": "считаем посетителей…"
 }

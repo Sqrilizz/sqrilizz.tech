@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 const SECTIONS = ["about", "projects", "setup", "guestbook", "contact"];
@@ -6,6 +6,23 @@ const QUIPS = ["notFoundQuip1", "notFoundQuip2", "notFoundQuip3"];
 
 export default function NotFound() {
   const { t } = useTranslation();
+  const [lost, setLost] = useState(undefined);
+  const counted = useRef(false);
+
+  useEffect(() => {
+    if (counted.current) return;
+    counted.current = true;
+
+    const controller = new AbortController();
+    fetch("/api/not-found", { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (data?.success && typeof data.hits === "number") setLost(data.hits);
+      })
+      .catch(() => setLost(null));
+
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -43,13 +60,22 @@ export default function NotFound() {
       </div>
 
       <div className="relative mx-auto w-full max-w-3xl">
-        <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-400">
-          404
-        </span>
+        <div className="relative">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-2 -top-16 select-none font-mono text-[112px] font-semibold leading-none tracking-[-0.06em] text-white/[0.05] md:-top-24 md:text-[164px]"
+          >
+            404
+          </span>
 
-        <h1 className="mt-3 text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] text-white md:text-[64px]">
-          {t("notFoundTitle")}
-        </h1>
+          <span className="relative font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-300">
+            {t("notFoundLabel")}
+          </span>
+
+          <h1 className="relative mt-3 text-[40px] font-semibold leading-[1.02] tracking-[-0.03em] text-white md:text-[64px]">
+            {t("notFoundTitle")}
+          </h1>
+        </div>
 
         <p className="mt-4 max-w-md text-sm leading-relaxed text-zinc-300">
           {t("notFoundText")}
@@ -86,10 +112,22 @@ export default function NotFound() {
           </p>
         </div>
 
-        <p className="mt-10 truncate font-mono text-[11px] text-zinc-400">
-          GET <span className="text-zinc-200">{path}</span> → 404
-        </p>
-        <p className="mt-1 max-w-sm text-sm leading-relaxed text-zinc-400">
+        <div className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/10 pt-4 font-mono text-[11px] text-zinc-400">
+          <span className="truncate">
+            GET <span className="text-zinc-200">{path}</span> → 404
+          </span>
+          <span aria-hidden="true" className="text-zinc-700">
+            ·
+          </span>
+          {lost !== null && (
+            <span className="tabular-nums">
+              {lost === undefined
+                ? t("notFoundCounting")
+                : t("notFoundLost", { count: lost })}
+            </span>
+          )}
+        </div>
+        <p className="mt-2 max-w-sm text-sm leading-relaxed text-zinc-400">
           {quip}
         </p>
       </div>
