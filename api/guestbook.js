@@ -819,8 +819,13 @@ export default async function handler(request) {
       while (memory.notes.has(String(id))) id += 1;
     }
 
+    // Edit/delete token: must come from a CSPRNG, not Math.random.
     const noteSecret =
-      Math.random().toString(36).substring(2) + Date.now().toString(36);
+      typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : Array.from(crypto.getRandomValues(new Uint8Array(16)))
+            .map((byte) => byte.toString(16).padStart(2, "0"))
+            .join("");
     const color = ALLOWED_COLORS.includes(body.color)
       ? body.color
       : "yellow";

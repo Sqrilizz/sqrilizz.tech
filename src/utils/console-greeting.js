@@ -1,4 +1,6 @@
 function printImage(url, height = 96, width = null) {
+  if (!/^https?:\/\//.test(String(url))) return Promise.resolve(false);
+
   return fetch(url)
     .then((response) => response.blob())
     .then((blob) => {
