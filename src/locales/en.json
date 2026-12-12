@@ -122,13 +122,13 @@
   "projectsSortStars": "stars",
   "projectsSortName": "name",
   "projectsSort": "sort",
-  "notFoundTitle": "this page wandered off",
-  "notFoundText": "Nothing lives at this address. The iron, however, is doing fine.",
-  "notFoundBack": "back home",
+  "notFoundTitle": "dead end",
+  "notFoundText": "Wrong address. The lofi is already playing, so at least stay a minute.",
+  "notFoundBack": "back to the site",
   "notFoundRandom": "somewhere else",
   "notFoundQuip1": "the route is gone, the iron stayed.",
   "notFoundQuip2": "nothing to render here. send me a link that exists.",
   "notFoundQuip3": "the 404 page is more honest than most 200s.",
   "notFoundRadio": "Lofi Girl — 1 A.M Study Session",
-  "notFoundCaption": "lofi while you are lost"
+  "notFoundCaption": "the only thing on this page"
 }

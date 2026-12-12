@@ -125,13 +125,13 @@
   "projectsSortStars": "звёзды",
   "projectsSortName": "имя",
   "projectsSort": "сортировка",
-  "notFoundTitle": "страница ушла погулять",
-  "notFoundText": "По этому адресу ничего нет. Утюг, впрочем, в порядке.",
-  "notFoundBack": "на главную",
+  "notFoundTitle": "тупик",
+  "notFoundText": "Адрес не тот. Lofi уже играет, так что хотя бы задержись на минуту.",
+  "notFoundBack": "вернуться на сайт",
   "notFoundRandom": "куда-нибудь",
   "notFoundQuip1": "маршрут ушёл, утюг остался.",
   "notFoundQuip2": "рендерить тут нечего. кинь ссылку, которая существует.",
   "notFoundQuip3": "эта 404 честнее половины страниц с кодом 200.",
   "notFoundRadio": "Lofi Girl — 1 A.M Study Session",
-  "notFoundCaption": "lofi, пока ты потерялся"
+  "notFoundCaption": "единственное, что тут есть"
 }
