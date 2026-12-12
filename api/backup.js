@@ -1,8 +1,6 @@
 import { kv } from "@vercel/kv";
 import { del, list, put } from "@vercel/blob";
 
-export const config = { runtime: "edge" };
-
 const NOTES_KEY = "guestbook:notes";
 const ORDER_KEY = "guestbook:order";
 const LIKES_KEY = "guestbook:likes";
