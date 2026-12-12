@@ -86,6 +86,13 @@ function containsBannedContent(name, text) {
 }
 
 const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET_KEY;
+const TURNSTILE_ACTION = "guestbook";
+const TURNSTILE_HOSTNAMES = new Set(
+  (process.env.TURNSTILE_HOSTNAMES || "")
+    .split(",")
+    .map((host) => host.trim())
+    .filter(Boolean),
+);
 const TURNSTILE_VERIFY =
   "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
@@ -102,7 +109,15 @@ async function verifyTurnstile(token, ip) {
     const response = await fetch(TURNSTILE_VERIFY, { method: "POST", body });
     if (!response.ok) return false;
     const result = await response.json();
-    return Boolean(result.success);
+    if (result.success !== true) return false;
+    if (result.action && result.action !== TURNSTILE_ACTION) return false;
+    if (
+      TURNSTILE_HOSTNAMES.size > 0 &&
+      !TURNSTILE_HOSTNAMES.has(result.hostname)
+    ) {
+      return false;
+    }
+    return true;
   } catch {
     return false;
   }

@@ -56,6 +56,7 @@ export async function getTurnstileToken() {
     widgetId = window.turnstile.render(container, {
       sitekey: SITE_KEY,
       size: "invisible",
+      action: "guestbook",
       callback: (token) => {
         cleanup();
         resolve(token);
