@@ -73,6 +73,6 @@ export default defineConfig({
     allowedHosts: [".trycloudflare.com"],
   },
   build: {
-    sourcemap: true,
+    sourcemap: false,
   },
 });
