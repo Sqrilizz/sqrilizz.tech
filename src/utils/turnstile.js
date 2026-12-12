@@ -55,8 +55,10 @@ export async function getTurnstileToken() {
 
     widgetId = window.turnstile.render(container, {
       sitekey: SITE_KEY,
-      size: "invisible",
       action: "guestbook",
+      // Invisible until Cloudflare actually needs an interaction.
+      appearance: "interaction-only",
+      execution: "execute",
       callback: (token) => {
         cleanup();
         resolve(token);
@@ -71,6 +73,11 @@ export async function getTurnstileToken() {
       },
     });
 
-    window.turnstile.execute(widgetId);
+    try {
+      window.turnstile.execute(widgetId);
+    } catch {
+      cleanup();
+      reject(new Error("Verification failed"));
+    }
   });
 }
