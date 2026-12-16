@@ -72,9 +72,26 @@ api/
 - `src/config/contact.js` — public email
 - `src/config/discord.js` — Discord user id and Lanyard endpoints
 - `src/config/projects.js` — GitHub/Modrinth usernames, exclusions, fallbacks
+- `src/config/certificates.js` — certificate entries for `/certificates`
 - `src/components/sections/SetupSection.jsx` — hardware, software, languages
 - `src/locales/*.json` — UI copy
 - `index.html` — meta tags, OG image, Discord embed
+
+## Certificates
+
+`/certificates` lists credentials from `src/config/certificates.js`. To add one:
+
+```bash
+# preview image (webp) + compressed pdf in public/certificates/
+pdftoppm -png -r 120 -singlefile cert.pdf /tmp/cert
+magick /tmp/cert.png -resize 1400x -quality 86 public/certificates/<slug>.webp
+gs -sDEVICE=pdfwrite -dPDFSETTINGS=/ebook -dNOPAUSE -dBATCH \
+  -sOutputFile=public/certificates/<slug>.pdf cert.pdf
+```
+
+Then append an entry with `id`, `title`, `issuer`, `date`, optional
+`credentialId`, `verifyUrl`, `image`, and `file`. The page sorts by `date`
+(newest first).
 
 ## Seasonal theme
 

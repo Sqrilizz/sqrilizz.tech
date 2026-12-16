@@ -41,7 +41,14 @@ export default function Footer() {
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
+          <a
+            href="/certificates"
+            className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 transition-colors hover:text-zinc-200"
+          >
+            {t("certificatesTitle")}
+          </a>
+
           {isSeason && (
             <span className="text-[11px] font-mono text-amber-300/85">
               {isJanuary

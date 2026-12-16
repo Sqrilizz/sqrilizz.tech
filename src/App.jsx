@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import PageLayout from './components/sections/PageLayout'
+import CertificatesPage from './components/sections/CertificatesPage'
 import NotFound from './components/sections/NotFound'
 import { SeasonProvider } from './context/SeasonContext'
 import './i18n'
@@ -38,17 +39,20 @@ function DeferredMonitoring() {
   )
 }
 
-const isHome = () => {
-  const path = window.location.pathname.replace(/\/$/, "");
-  return path === "";
-};
+const currentPath = () => window.location.pathname.replace(/\/+$/, "");
 
 export default function App() {
-  const home = isHome();
+  const path = currentPath();
 
   return (
     <SeasonProvider>
-      {home ? <PageLayout /> : <NotFound />}
+      {path === "" ? (
+        <PageLayout />
+      ) : path === "/certificates" ? (
+        <CertificatesPage />
+      ) : (
+        <NotFound />
+      )}
       <DeferredMonitoring />
     </SeasonProvider>
   )
