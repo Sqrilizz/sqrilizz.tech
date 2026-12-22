@@ -1,3 +1,16 @@
+document.addEventListener(
+  "error",
+  (event) => {
+    const img = event.target;
+    if (img instanceof HTMLImageElement && img.dataset.fallbackAvatar) {
+      const fallback = img.dataset.fallbackAvatar;
+      delete img.dataset.fallbackAvatar;
+      img.src = fallback;
+    }
+  },
+  true,
+);
+
 const ACTIVE_CLASSES = ["border-zinc-600", "bg-zinc-800", "text-zinc-100"];
 const INACTIVE_CLASSES = ["border-zinc-800", "text-zinc-400"];
 const VIEW_STORAGE_KEY = "projects_view_mode";

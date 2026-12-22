@@ -102,8 +102,26 @@ const discordStrings = t.dictSubset([
             {t("currentlyDoing")}
           </span>
         </div>
-        <DiscordNowPlaying client:load strings={discordStrings} />
+        <div
+          data-discord-island
+          data-props={JSON.stringify(discordStrings)}
+        >
+          <DiscordNowPlaying strings={discordStrings} />
+        </div>
       </div>
     </div>
   </div>
 </section>
+
+<script>
+  import { mount } from "svelte";
+  import DiscordNowPlaying from "./DiscordNowPlaying.svelte";
+
+  document.querySelectorAll("[data-discord-island]").forEach((element) => {
+    element.replaceChildren();
+    mount(DiscordNowPlaying, {
+      target: element,
+      props: { strings: JSON.parse(element.dataset.props || "{}") },
+    });
+  });
+</script>

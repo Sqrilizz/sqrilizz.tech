@@ -59,4 +59,40 @@ const guestbookStrings = t.dictSubset([
 ]);
 ---
 
-<Guestbook client:visible strings={guestbookStrings} lang={lang} />
+<div
+  data-guestbook-island
+  data-props={JSON.stringify({ strings: guestbookStrings, lang })}
+>
+  <Guestbook strings={guestbookStrings} lang={lang} />
+</div>
+
+<script>
+  import { mount } from "svelte";
+  import Guestbook from "./Guestbook.svelte";
+
+  document.querySelectorAll("[data-guestbook-island]").forEach((element) => {
+    const mountGuestbook = () => {
+      element.replaceChildren();
+      mount(Guestbook, {
+        target: element,
+        props: JSON.parse(element.dataset.props || "{}"),
+      });
+    };
+
+    if (!("IntersectionObserver" in window)) {
+      mountGuestbook();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          observer.disconnect();
+          mountGuestbook();
+        }
+      },
+      { rootMargin: "600px" },
+    );
+    observer.observe(element);
+  });
+</script>
