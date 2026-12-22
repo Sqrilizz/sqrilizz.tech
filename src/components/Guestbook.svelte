@@ -642,10 +642,10 @@
           {@const canDrag = isDesktop && isMine}
           <article
             style="{isDesktop
-              ? `position:absolute;width:23%;left:${note.x}%;top:${note.y}%;rotate:${note.rotation}deg;z-index:${draggingId === note.id ? 70 : visibleNotes.length - index}`
+              ? `position:absolute;left:${note.x}%;top:${note.y}%;rotate:${note.rotation}deg;z-index:${draggingId === note.id ? 70 : visibleNotes.length - index}`
               : 'rotate:0deg'}"
             class="note-pop note-card group/note {isDesktop
-              ? ''
+              ? 'w-52'
               : 'w-full'} rounded-md border p-3.5 shadow-[0_8px_20px_rgba(0,0,0,0.35)] transition-shadow select-none sm:p-4 {theme.bg} {theme.border} {theme.text} {canDrag
               ? 'cursor-grab active:cursor-grabbing hover:shadow-[0_12px_28px_rgba(0,0,0,0.5)]'
               : 'cursor-default'} {canDrag ? 'note-draggable' : ''} {draggingId ===
