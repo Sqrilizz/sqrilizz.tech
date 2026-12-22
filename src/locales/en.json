@@ -46,6 +46,7 @@
   "copyDiscord": "Copy Discord username",
   "guestbookLoadError": "Guestbook is temporarily unavailable.",
   "guestbookLikeError": "Could not save your like. Please try again.",
+  "guestbookVerifyFailed": "verification failed — please try again",
   "weatherClear": "Clear",
   "weatherCloudy": "Cloudy",
   "weatherFoggy": "Foggy",

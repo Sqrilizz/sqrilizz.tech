@@ -8,7 +8,7 @@ async function request(options = {}) {
     data = await response.json();
   } catch {
     if (response.status === 403) {
-      throw new Error("Content not allowed");
+      throw new Error("Verification failed");
     }
   }
 

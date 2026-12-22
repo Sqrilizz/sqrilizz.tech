@@ -92,6 +92,8 @@
     switch (message) {
       case "Content not allowed":
         return tt("guestbookContentBlocked");
+      case "Verification failed":
+        return tt("guestbookVerifyFailed");
       case "Please wait before posting again":
         return tt("guestbookCooldown");
       case "Invalid text length":

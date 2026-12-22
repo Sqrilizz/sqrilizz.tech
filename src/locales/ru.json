@@ -48,6 +48,7 @@
   "copyDiscord": "Скопировать Discord",
   "guestbookLoadError": "Гостевая временно недоступна.",
   "guestbookLikeError": "Не удалось сохранить лайк. Попробуй ещё раз.",
+  "guestbookVerifyFailed": "проверка не пройдена — попробуй ещё раз",
   "weatherClear": "Ясно",
   "weatherCloudy": "Облачно",
   "weatherFoggy": "Туман",
