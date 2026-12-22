@@ -1,0 +1,2 @@
+*.astro linguist-language=Astro
+*.svelte linguist-language=Svelte
