@@ -528,7 +528,7 @@
 </script>
 
 <section id="guestbook" class="px-6 py-20">
-  <div class="mx-auto max-w-5xl space-y-4">
+  <div class="mx-auto max-w-3xl space-y-4">
     <div class="mb-5 flex items-center justify-between gap-3">
       <div class="min-w-0">
         <div class="flex items-center gap-2">
