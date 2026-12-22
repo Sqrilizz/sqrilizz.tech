@@ -78,7 +78,7 @@ plain link; no i18n JS ships. `localStorage` keys used by the React version
 - Footer shows the build date.
 - Normalized project title matching merges GitHub/Modrinth duplicates
   (`Sqrilizz-Reports` + `Sqrilizz's Reports` were two cards before).
-- Project filters live in the URL (`?q=&lang=&sort=&view=`) with a live
+- Project filters live in the URL (`?q=&lang=&sort=`) with a live
   result count; cards show the GitHub Linguist color and brand icon of
   their language.
 - Open Sans is self-hosted from `public/fonts/` (latin + cyrillic subsets,

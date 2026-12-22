@@ -58,7 +58,6 @@ if (listWrap && viewToggle) {
     if (rawQuery) params.set("q", rawQuery);
     if (language !== "all") params.set("lang", language);
     if (sortBy !== "recent") params.set("sort", sortBy);
-    if (viewMode !== "list") params.set("view", viewMode);
     const queryString = params.toString();
     window.history.replaceState(
       null,
@@ -218,4 +217,5 @@ if (listWrap && viewToggle) {
 
   applyFilters();
   applyView();
+  syncUrl();
 }
