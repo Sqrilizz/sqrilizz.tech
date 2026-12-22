@@ -44,6 +44,35 @@ export const NOTE_COLORS = [
   { key: "lavender", labelKey: "colorLavender", dot: "bg-[#d8b4fe]" },
 ];
 
+const BOT_NAME_PATTERN = /^(?:request|test|user|guest|admin|nick|bot)\d{2,}$/i;
+
+const BANNED_PATTERNS = [
+  /n+[i1!|l]+g+[e3a4r]+/i,
+  /n+[i1!|l]+g+a+/i,
+  /н+[ие1!]+г+[еаэ]+р*/i,
+  /н+[ие1!]+г+а+/i,
+  /п+[ие1!]+д+[оае]+р/i,
+  /х+[оа]+х+[оа]+л/i,
+  /ч+[уе]+р+[кk]+/i,
+  /х+[ае]+ч/i,
+  /f+[a4]+g+[o0]+t/i,
+  /f+[a4]+g/i,
+  /k+[y1]+s/i,
+];
+
+const URL_PATTERN =
+  /https?:\/\/|www\.|(?:\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,8}\b)|(t\.me|discord\.gg|discord\.com\/invite)/i;
+
+export function containsBlockedContent(name, text) {
+  if (BOT_NAME_PATTERN.test(name || "")) return true;
+  const combined = `${name || ""} ${text || ""}`.toLowerCase();
+  if (URL_PATTERN.test(combined)) return true;
+  for (const pattern of BANNED_PATTERNS) {
+    if (pattern.test(combined)) return true;
+  }
+  return false;
+}
+
 const STORAGE_KEYS = {
   user: "stickerbook:user",
   secrets: "stickerbook:secrets",

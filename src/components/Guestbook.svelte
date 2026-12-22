@@ -4,6 +4,7 @@
   import { getTurnstileToken, turnstileEnabled } from "../lib/turnstile.js";
   import {
     NOTE_COLORS,
+    containsBlockedContent,
     forgetStoredNote,
     formatRelativeTime,
     getStoredLiked,
@@ -321,6 +322,12 @@
 
     if (trimmedText.length > MAX_LENGTH) {
       composerLocalError = tt("guestbookTooLong");
+      return;
+    }
+
+    if (containsBlockedContent(composerName.trim(), trimmedText)) {
+      composerLocalError = tt("guestbookContentBlocked");
+      textInput?.focus();
       return;
     }
 

@@ -122,13 +122,6 @@ async function fetchLyrics({ song, artist }, signal) {
   const params = new URLSearchParams({ track_name: song });
   if (artist) params.set("artist_name", artist);
 
-  if (artist) {
-    const direct = await fetch(`https://lrclib.net/api/get?${params}`, {
-      signal,
-    });
-    if (direct.ok) return direct.json();
-  }
-
   const response = await fetch(`https://lrclib.net/api/search?${params}`, {
     signal,
   });
