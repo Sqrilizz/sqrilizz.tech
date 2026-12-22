@@ -109,11 +109,21 @@
     );
   }
 
+  let attemptedLyricsKey = "";
+
   $effect(() => {
     const song = track?.song;
     const artist = track?.artist;
+    if (!song) {
+      attemptedLyricsKey = "";
+      lines = [];
+      return;
+    }
+
+    const lyricsKey = `${artist || ""}::${song}`;
+    if (lyricsKey === attemptedLyricsKey) return;
+    attemptedLyricsKey = lyricsKey;
     lines = [];
-    if (!song) return;
 
     const controller = new AbortController();
     let cancelled = false;

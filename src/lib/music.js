@@ -137,6 +137,25 @@ async function fetchLyrics({ song, artist }, signal) {
   return pickResult(await response.json(), song, artist);
 }
 
+const MISS_CACHE_PREFIX = "sqrilizz:lyrics-miss:";
+const MISS_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
+
+function hasMissCache(key) {
+  try {
+    const raw = localStorage.getItem(MISS_CACHE_PREFIX + key);
+    if (!raw) return false;
+    return Date.now() - Number(raw) < MISS_CACHE_TTL_MS;
+  } catch {
+    return false;
+  }
+}
+
+function writeMissCache(key) {
+  try {
+    localStorage.setItem(MISS_CACHE_PREFIX + key, String(Date.now()));
+  } catch {}
+}
+
 export async function loadSyncedLyrics(track, signal) {
   const song = track?.song;
   const artist = track?.artist;
@@ -145,10 +164,14 @@ export async function loadSyncedLyrics(track, signal) {
   const key = `${normalize(artist)}:${normalize(song)}`;
   const cached = readCache(key);
   if (cached) return parseSynced(cached);
+  if (hasMissCache(key)) return [];
 
   const result = await fetchLyrics({ song, artist }, signal);
   const synced = result?.syncedLyrics || "";
-  if (!synced) return [];
+  if (!synced) {
+    writeMissCache(key);
+    return [];
+  }
   writeCache(key, synced);
   return parseSynced(synced);
 }

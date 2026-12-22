@@ -6,7 +6,11 @@ async function request(options = {}) {
 
   try {
     data = await response.json();
-  } catch {}
+  } catch {
+    if (response.status === 403) {
+      throw new Error("Content not allowed");
+    }
+  }
 
   if (!response.ok || data?.success === false) {
     throw new Error(data?.error || `Request failed (${response.status})`);
