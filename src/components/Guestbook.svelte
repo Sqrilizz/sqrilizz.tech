@@ -221,12 +221,15 @@
 
     event.preventDefault();
     const boardRect = boardElement.getBoundingClientRect();
+    const noteRect = event.currentTarget.getBoundingClientRect();
     dragState = {
       id: note.id,
       startX: event.clientX,
       startY: event.clientY,
       boardWidth: boardRect.width,
       boardHeight: boardRect.height,
+      noteWidth: noteRect.width,
+      noteHeight: noteRect.height,
       originX: note.x,
       originY: note.y,
     };
@@ -239,11 +242,19 @@
     const dxPercent = ((event.clientX - dragState.startX) / dragState.boardWidth) * 100;
     const dyPercent =
       ((event.clientY - dragState.startY) / dragState.boardHeight) * 100;
+    const maxX = Math.max(
+      2,
+      100 - (dragState.noteWidth / dragState.boardWidth) * 100,
+    );
+    const maxY = Math.max(
+      2,
+      100 - (dragState.noteHeight / dragState.boardHeight) * 100,
+    );
     const x = Math.round(
-      Math.max(2, Math.min(70, dragState.originX + dxPercent)),
+      Math.max(2, Math.min(maxX, dragState.originX + dxPercent)),
     );
     const y = Math.round(
-      Math.max(2, Math.min(66, dragState.originY + dyPercent)),
+      Math.max(2, Math.min(maxY, dragState.originY + dyPercent)),
     );
     notes = notes.map((note) =>
       note.id === dragState.id ? { ...note, x, y } : note,

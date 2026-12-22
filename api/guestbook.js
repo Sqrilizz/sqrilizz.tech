@@ -545,8 +545,8 @@ export default async function handler(request) {
           changed = true;
         }
 
-        const nextX = clamp(Math.round(x), 2, 70);
-        const nextY = clamp(Math.round(y), 2, 66);
+        const nextX = clamp(Math.round(x), 2, 92);
+        const nextY = clamp(Math.round(y), 2, 94);
         if (nextX !== note.x || nextY !== note.y) {
           note.x = nextX;
           note.y = nextY;
@@ -648,8 +648,8 @@ export default async function handler(request) {
         );
       }
 
-      note.x = clamp(Math.round(x), 2, 70);
-      note.y = clamp(Math.round(y), 2, 66);
+      note.x = clamp(Math.round(x), 2, 92);
+      note.y = clamp(Math.round(y), 2, 94);
       await saveNote(note);
 
       return Response.json({
