@@ -167,7 +167,22 @@ html.reveal-io .reveal.in {
 }
 
 .hero-in {
-  animation: reveal-fade 0.5s ease-out backwards;
+  animation: reveal-fade 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: var(--anim-delay, 0ms);
+}
+
+.hero-letter {
+  display: inline-block;
+  animation: reveal-fade 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes avatar-float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-6px); }
+}
+
+.avatar-float {
+  animation: avatar-float 3.2s ease-in-out infinite alternate;
 }
 
 @keyframes card-in {

@@ -13,20 +13,20 @@ const socialButtonClass =
 
 <section class="relative flex min-h-[85vh] items-center px-6 py-16 sm:py-20">
   <div class="max-w-3xl mx-auto w-full">
-    <div class="hero-in flex flex-col items-start gap-6">
-      <div class="relative">
+    <div class="flex flex-col items-start gap-6">
+      <div class="hero-in relative" style="--anim-delay:0ms">
         <img
           id="hero-avatar"
           src=""
           alt="Matvei"
           width="80"
           height="80"
-          class="hidden h-20 w-20 rounded-2xl border border-zinc-800 bg-zinc-900 object-cover"
+          class="avatar-float hidden h-20 w-20 rounded-2xl border border-zinc-800 bg-zinc-900 object-cover"
         />
         <div
           id="hero-avatar-fallback"
           aria-hidden="true"
-          class="flex h-20 w-20 select-none items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-900 font-serif text-3xl text-zinc-500"
+          class="avatar-float flex h-20 w-20 select-none items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-900 font-serif text-3xl text-zinc-500"
           style="font-family:'Lora', Georgia, serif"
         >
           M
@@ -40,7 +40,7 @@ const socialButtonClass =
           data-idle={t("statusIdle")}
           data-dnd={t("statusDnd")}
           data-offline={t("statusOffline")}
-          class="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full border-[2.5px] border-zinc-950"
+          class="avatar-float absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full border-[2.5px] border-zinc-950"
           style="background-color:#747f8d"
         ></span>
       </div>
@@ -49,9 +49,21 @@ const socialButtonClass =
         <h1
           class="hero-name text-[52px] font-semibold leading-[1.05] tracking-[-0.035em] text-white md:text-[68px]"
         >
-          Matvei
+          {
+            "Matvei".split("").map((letter, index) => (
+              <span
+                class="hero-letter"
+                style={`animation-delay:${80 + index * 55}ms`}
+              >
+                {letter}
+              </span>
+            ))
+          }
         </h1>
-        <p class="mt-2 h-5 font-mono text-sm text-zinc-400">
+        <p
+          class="hero-in mt-2 h-5 font-mono text-sm text-zinc-400"
+          style="--anim-delay:320ms"
+        >
           <span aria-hidden="true">
             <span data-typing data-words={JSON.stringify(roles)}>
               {roles[0]}
@@ -60,12 +72,18 @@ const socialButtonClass =
           </span>
           <span class="sr-only">{roles.join(", ")}</span>
         </p>
-        <p class="mt-3 max-w-lg text-lg leading-relaxed text-zinc-400">
+        <p
+          class="hero-in mt-3 max-w-lg text-lg leading-relaxed text-zinc-400"
+          style="--anim-delay:420ms"
+        >
           {t("heroTagline")}
         </p>
       </div>
 
-      <div class="flex items-center gap-2 text-sm text-zinc-400">
+      <div
+        class="hero-in flex items-center gap-2 text-sm text-zinc-400"
+        style="--anim-delay:500ms"
+      >
         <svg
           class="h-3.5 w-3.5"
           fill="currentColor"
@@ -101,7 +119,10 @@ const socialButtonClass =
           data-storm={t("weatherStorm")}></span>
       </div>
 
-      <div class="relative flex items-center gap-2">
+      <div
+        class="hero-in relative flex items-center gap-2"
+        style="--anim-delay:600ms"
+      >
         <a
           href="https://github.com/Sqrilizz"
           target="_blank"
@@ -161,7 +182,7 @@ const socialButtonClass =
           class="ml-2 text-xs"></span>
       </div>
 
-      <div class="w-full pt-1">
+      <div class="hero-in w-full pt-1" style="--anim-delay:700ms">
         <GitHubGraph lang={lang} t={t} graph={graph} commits={commits} />
       </div>
     </div>
