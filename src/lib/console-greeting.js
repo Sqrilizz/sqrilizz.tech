@@ -52,7 +52,7 @@ export function printConsoleGreeting() {
     github: "https://github.com/Sqrilizz",
     telegram: "https://t.me/sqrilizz",
     email: "sqrilizzy@pm.me",
-    source: "https://github.com/Sqrilizz/sqrilizz.xyz",
+    source: "https://github.com/Sqrilizz/sqrilizz.tech",
     load: (url, height = 100, width = null) => printImage(url, height, width),
   });
 
