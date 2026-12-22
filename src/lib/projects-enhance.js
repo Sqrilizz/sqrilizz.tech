@@ -32,7 +32,7 @@ if (listWrap && viewToggle) {
   let query = "";
   let language = "all";
   let sortBy = "recent";
-  let viewMode = "list";
+  let viewMode = "carousel";
 
   const urlView = urlParams.get("view");
   if (urlView === "carousel" || urlView === "list") {
@@ -115,17 +115,21 @@ if (listWrap && viewToggle) {
   function applyView() {
     const isCarousel = viewMode === "carousel";
     listWrap.classList.toggle("hidden", isCarousel);
+    listWrap.classList.toggle("grid", !isCarousel);
     carouselWrap?.classList.toggle("hidden", !isCarousel);
     controls?.classList.toggle("hidden", isCarousel);
+    controls?.classList.toggle("flex", !isCarousel);
     restartViewAnimation(isCarousel ? carouselWrap : listWrap);
 
     viewToggle.querySelectorAll("[data-view-to-list]").forEach((element) => {
       element.classList.toggle("hidden", !isCarousel);
+      element.classList.toggle("inline-flex", isCarousel);
     });
     viewToggle
       .querySelectorAll("[data-view-to-carousel]")
       .forEach((element) => {
         element.classList.toggle("hidden", isCarousel);
+        element.classList.toggle("inline-flex", !isCarousel);
       });
   }
 
