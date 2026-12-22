@@ -1,0 +1,235 @@
+---
+import Icon from "./Icon.astro";
+import GitHubGraph from "./GitHubGraph.astro";
+import LocationLink from "./LocationLink.astro";
+import { getRoles } from "../lib/i18n.js";
+
+const { lang, t, graph, commits } = Astro.props;
+const roles = getRoles(lang);
+
+const socialButtonClass =
+  "flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900/80 text-zinc-500 transition-colors hover:border-zinc-700 hover:text-white";
+---
+
+<section class="relative flex min-h-[85vh] items-center px-6 py-16 sm:py-20">
+  <div class="max-w-3xl mx-auto w-full">
+    <div class="hero-in flex flex-col items-start gap-6">
+      <div class="relative">
+        <img
+          id="hero-avatar"
+          src=""
+          alt="Matvei"
+          width="80"
+          height="80"
+          class="hidden h-20 w-20 rounded-2xl border border-zinc-800 bg-zinc-900 object-cover"
+        />
+        <div
+          id="hero-avatar-fallback"
+          aria-hidden="true"
+          class="flex h-20 w-20 select-none items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-900 font-serif text-3xl text-zinc-500"
+          style="font-family:'Lora', Georgia, serif"
+        >
+          M
+        </div>
+        <span
+          id="hero-discord-dot"
+          role="img"
+          aria-label={t("statusOffline")}
+          title={t("statusOffline")}
+          data-online={t("statusOnline")}
+          data-idle={t("statusIdle")}
+          data-dnd={t("statusDnd")}
+          data-offline={t("statusOffline")}
+          class="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full border-[2.5px] border-zinc-950"
+          style="background-color:#747f8d"
+        ></span>
+      </div>
+
+      <div>
+        <h1
+          class="hero-name text-[52px] font-semibold leading-[1.05] tracking-[-0.035em] text-white md:text-[68px]"
+        >
+          Matvei
+        </h1>
+        <p class="mt-2 h-5 font-mono text-sm text-zinc-400">
+          <span aria-hidden="true">
+            <span data-typing data-words={JSON.stringify(roles)}>
+              {roles[0]}
+            </span>
+            <span class="animate-pulse motion-reduce:animate-none">|</span>
+          </span>
+          <span class="sr-only">{roles.join(", ")}</span>
+        </p>
+        <p class="mt-3 max-w-lg text-lg leading-relaxed text-zinc-400">
+          {t("heroTagline")}
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2 text-sm text-zinc-400">
+        <svg
+          class="h-3.5 w-3.5"
+          fill="currentColor"
+          viewBox="0 0 20 20"
+          aria-hidden="true"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
+            clip-rule="evenodd"></path>
+        </svg>
+        <LocationLink
+          label={t("heroLocation")}
+          class="transition-colors hover:text-zinc-300 group"
+        >
+          <span
+            class="underline decoration-zinc-700 decoration-dotted underline-offset-4 transition-colors group-hover:decoration-zinc-500"
+          >
+            {t("heroLocation")}
+          </span>
+        </LocationLink>
+        <span class="mx-1 text-zinc-700">·</span>
+        <span
+          data-weather
+          aria-hidden="true"
+          class="inline-block h-3 w-24 animate-pulse rounded bg-zinc-800/80"
+          data-clear={t("weatherClear")}
+          data-cloudy={t("weatherCloudy")}
+          data-foggy={t("weatherFoggy")}
+          data-rain={t("weatherRain")}
+          data-snow={t("weatherSnow")}
+          data-showers={t("weatherShowers")}
+          data-storm={t("weatherStorm")}></span>
+      </div>
+
+      <div class="relative flex items-center gap-2">
+        <a
+          href="https://github.com/Sqrilizz"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub"
+          title="GitHub"
+          class:list={[socialButtonClass, "hover:-translate-y-0.5 active:scale-95 transition-transform"]}
+        >
+          <Icon name="github" size={17} />
+        </a>
+        <a
+          href="https://t.me/sqrilizz"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Telegram"
+          title="Telegram"
+          class:list={[socialButtonClass, "hover:-translate-y-0.5 active:scale-95 transition-transform"]}
+        >
+          <Icon name="telegram" size={17} />
+        </a>
+        <button
+          type="button"
+          data-copy-discord="sqrilizz"
+          data-copy-status-for="hero-copy"
+          data-copied={t("copied")}
+          data-failed={t("copyFailed")}
+          aria-label={t("copyDiscord")}
+          title="Discord"
+          class:list={[socialButtonClass, "cursor-pointer hover:-translate-y-0.5 active:scale-95 transition-transform"]}
+        >
+          <Icon name="discord" size={17} />
+        </button>
+        <a
+          href="https://modrinth.com/user/Sqrilizz"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Modrinth"
+          title="Modrinth"
+          class:list={[socialButtonClass, "hover:-translate-y-0.5 active:scale-95 transition-transform"]}
+        >
+          <Icon name="modrinth" size={17} />
+        </a>
+        <a
+          href="https://sqrilizz.tech"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="sqrilizz.tech"
+          title="sqrilizz.tech"
+          class:list={[socialButtonClass, "hover:-translate-y-0.5 active:scale-95 transition-transform"]}
+        >
+          <Icon name="globe" size={17} />
+        </a>
+
+        <span
+          data-copy-status-for="hero-copy"
+          aria-live="polite"
+          class="ml-2 text-xs"></span>
+      </div>
+
+      <div class="w-full pt-1">
+        <GitHubGraph lang={lang} t={t} graph={graph} commits={commits} />
+      </div>
+    </div>
+  </div>
+
+  <a
+    href="#about"
+    aria-label={t("scrollHint")}
+    title={t("scrollHint")}
+    class="absolute bottom-5 left-1/2 hidden -translate-x-1/2 items-center justify-center rounded-full p-2 text-zinc-700 transition-colors hover:text-zinc-400 sm:flex"
+  >
+    <Icon name="chevron-down" size={16} class="animate-scroll-hint motion-reduce:animate-none" />
+  </a>
+</section>
+
+<script>
+  import "../lib/typing.js";
+  import {
+    getDefaultDiscordAvatarUrl,
+    getDiscordAvatarUrl,
+  } from "../lib/discord.js";
+
+  const statusColors = {
+    online: "#43b581",
+    idle: "#faa61a",
+    dnd: "#f04747",
+    offline: "#747f8d",
+  };
+
+  const dot = document.getElementById("hero-discord-dot");
+  const avatarImg = document.getElementById("hero-avatar");
+  const avatarFallback = document.getElementById("hero-avatar-fallback");
+
+  function applyPresence(presence) {
+    if (!presence) return;
+    if (presence.discord_status && dot) {
+      const status = presence.discord_status;
+      dot.style.backgroundColor = statusColors[status] || statusColors.offline;
+      const label =
+        dot.dataset[status] || dot.dataset.offline || status;
+      dot.setAttribute("aria-label", label);
+      dot.title = label;
+    }
+    if (presence.discord_user && avatarImg && avatarFallback) {
+      const url =
+        getDiscordAvatarUrl(presence.discord_user, 128) ||
+        getDefaultDiscordAvatarUrl(presence.discord_user, 128);
+      if (url) {
+        avatarImg.src = url;
+        avatarImg.classList.remove("hidden");
+        avatarFallback.classList.add("hidden");
+      }
+    }
+  }
+
+  avatarImg?.addEventListener("error", () => {
+    avatarImg.classList.add("hidden");
+    avatarFallback?.classList.remove("hidden");
+  });
+
+  window.addEventListener("discord-update", (event) => {
+    applyPresence(event.detail);
+  });
+
+  fetch("https://api.lanyard.rest/v1/users/1401591841115078862")
+    .then((response) => (response.ok ? response.json() : null))
+    .then((payload) => {
+      if (payload?.data) applyPresence(payload.data);
+    })
+    .catch(() => {});
+</script>

@@ -1,14 +1,13 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "framework": "vite",
   "headers": [
     {
       "source": "/((?!play/).*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; connect-src 'self' https://challenges.cloudflare.com https://lrclib.net https://api.github.com https://api.modrinth.com https://api.open-meteo.com https://api.lanyard.rest wss://api.lanyard.rest https://github-contributions-api.jogruber.de https://vitals.vercel-insights.com https://*.vercel-insights.com; img-src 'self' data: blob: https:; font-src 'self' https://fonts.gstatic.com; script-src 'self' https://challenges.cloudflare.com https://gc.zgo.at https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.mediadelivery.net; object-src 'none'; form-action 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; connect-src 'self' https://challenges.cloudflare.com https://lrclib.net https://api.github.com https://api.modrinth.com https://api.open-meteo.com https://api.lanyard.rest wss://api.lanyard.rest https://github-contributions-api.jogruber.de https://vitals.vercel-insights.com https://*.vercel-insights.com; img-src 'self' data: blob: https:; font-src 'self'; script-src 'self' https://challenges.cloudflare.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.mediadelivery.net; object-src 'none'; form-action 'none'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
         },
         {
           "key": "X-Content-Type-Options",
@@ -68,12 +67,6 @@
       "source": "/play/game",
       "destination": "/play/game/",
       "permanent": true
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/((?!api/|play(?:/|$)).*)",
-      "destination": "/index.html"
     }
   ],
   "crons": [

@@ -1,0 +1,258 @@
+---
+import Icon from "./Icon.astro";
+import ProjectCard from "./ProjectCard.astro";
+import { formatNumber } from "../data/projects.js";
+import { getMostActiveRepository } from "../data/github.js";
+
+const { lang = "en", t, projects, commits } = Astro.props;
+
+const projectRepositories = new Set(
+  projects
+    .filter((project) => project.source === "github")
+    .map((project) => `${project.owner}/${project.title}`.toLowerCase()),
+);
+const activeRepository = getMostActiveRepository(
+  commits.filter(
+    (commit) =>
+      typeof commit.repoFullName === "string" &&
+      projectRepositories.has(commit.repoFullName.toLowerCase()),
+  ),
+)?.toLowerCase();
+
+const displayProjects = projects.map((project) => ({
+  ...project,
+  isNowBuilding:
+    project.source === "github" &&
+    `${project.owner}/${project.title}`.toLowerCase() === activeRepository,
+}));
+
+displayProjects.sort(
+  (a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0),
+);
+
+const languages = [...new Set(projects.map((p) => p.language).filter(Boolean))]
+  .map((name) => ({
+    name,
+    count: projects.filter((p) => p.language === name).length,
+  }))
+  .sort((a, b) => b.count - a.count)
+  .slice(0, 6)
+  .map((entry) => entry.name);
+
+const showcase = [...displayProjects]
+  .sort((a, b) => {
+    const score = (project) =>
+      (project.isNowBuilding ? 1000000 : 0) +
+      (project.stars || 0) * 100 +
+      (project.downloads || 0) / 100 +
+      new Date(project.updatedAt || 0).getTime() / 1e10;
+    return score(b) - score(a);
+  })
+  .slice(0, 12);
+
+const mid = Math.ceil(showcase.length / 2);
+const row1 = showcase.slice(0, mid);
+const row2 = showcase.slice(mid);
+
+const totalStars = projects.reduce((sum, p) => sum + (p.stars || 0), 0);
+const totalDownloads = projects.reduce(
+  (sum, p) => sum + (p.downloads || 0),
+  0,
+);
+
+const stats = [
+  { icon: "code", label: t("repos"), value: projects.length },
+  { icon: "star", label: t("stars"), value: totalStars },
+  { icon: "download", label: t("downloads"), value: totalDownloads },
+  {
+    icon: "box",
+    label: t("languages"),
+    value: [...new Set(projects.map((p) => p.language).filter(Boolean))]
+      .length,
+  },
+];
+
+const sortButtons = [
+  ["recent", t("projectsSortRecent")],
+  ["stars", t("projectsSortStars")],
+  ["name", t("projectsSortName")],
+];
+
+const foundTemplates = Object.fromEntries(
+  ["one", "few", "many", "other"].map((category) => [
+    category,
+    t.raw(`projectsFound_${category}`) ?? t("projectsFound_other"),
+  ]),
+);
+
+function chipClass(active) {
+  return active
+    ? "border-zinc-600 bg-zinc-800 text-zinc-100"
+    : "border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200";
+}
+---
+
+<section id="projects" class="py-20 px-6">
+  <div class="max-w-3xl mx-auto">
+    <div class="flex items-center justify-between mb-8">
+      <h2
+        class="reveal text-[26px] font-semibold tracking-[-0.01em] text-white"
+      >
+        {t("projectsTitle")}
+      </h2>
+
+      <button
+        type="button"
+        data-view-toggle
+        class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-zinc-800/80 bg-zinc-900/60 px-3 py-2 font-mono text-xs text-zinc-400 transition-colors hover:border-zinc-700 hover:bg-zinc-800/60 hover:text-white cursor-pointer select-none"
+      >
+        <span data-view-to-list class="hidden items-center gap-2 inline-flex">
+          <Icon name="layout-list" size={13} class="text-zinc-400" />
+          <span>{t("projectsViewList")}</span>
+        </span>
+        <span data-view-to-carousel class="items-center gap-2 inline-flex">
+          <Icon name="rows-3" size={13} class="text-zinc-400" />
+          <span>{t("projectsViewCarousel")}</span>
+        </span>
+      </button>
+    </div>
+
+    {
+      projects.length === 0 ? (
+        <p class="text-sm text-zinc-400">{t("projectsUnavailable")}</p>
+      ) : (
+        <>
+          <div class="reveal grid grid-cols-2 md:grid-cols-4 gap-3 mb-10">
+            {stats.map((stat) => (
+              <div class="rounded-xl bg-zinc-900/40 border border-zinc-800/70 px-4 py-3 flex items-center gap-3">
+                <Icon name={stat.icon} size={14} class="text-zinc-600" />
+                <div>
+                  <p class="text-white text-lg font-semibold leading-tight tabular-nums">
+                    {formatNumber(stat.value)}
+                  </p>
+                  <p class="text-zinc-400 text-[11px]">{stat.label}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div data-projects-controls class="mb-4 flex flex-col gap-2.5">
+            <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+              <input
+                type="search"
+                data-projects-search
+                placeholder={t("projectsSearch")}
+                aria-label={t("projectsSearch")}
+                class="h-10 w-full rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 font-mono text-xs text-zinc-200 placeholder:text-zinc-500 transition-colors focus:border-zinc-600 focus:outline-none sm:max-w-[200px]"
+              />
+
+              <div class="flex items-center gap-1.5 sm:ml-auto">
+                <span class="font-mono text-[11px] text-zinc-500">
+                  {t("projectsSort")}
+                </span>
+                {sortButtons.map(([value, label], index) => (
+                  <button
+                    type="button"
+                    data-sort={value}
+                    aria-pressed={index === 0}
+                    class:list={[
+                      "cursor-pointer rounded-md border px-2.5 py-1 font-mono text-[11px] transition-colors",
+                      chipClass(index === 0),
+                    ]}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              {["all", ...languages].map((item, index) => (
+                <button
+                  type="button"
+                  data-language-filter={item}
+                  aria-pressed={index === 0}
+                  class:list={[
+                    "cursor-pointer rounded-md border px-2.5 py-1 font-mono text-[11px] transition-colors",
+                    chipClass(index === 0),
+                  ]}
+                >
+                  {item === "all" ? t("projectsFilterAll") : item}
+                </button>
+              ))}
+            </div>
+
+            <p
+              data-projects-count
+              data-templates={JSON.stringify(foundTemplates)}
+              aria-live="polite"
+              class="font-mono text-[11px] text-zinc-500"
+            >
+              {t("projectsFound", { count: displayProjects.length })}
+            </p>
+          </div>
+
+          <div data-projects-carousel class="hidden">
+            <div class="overflow-hidden mb-3 [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)] w-full">
+              <div class="flex w-max gap-3 animate-marquee-left hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]">
+                {[...row1, ...row1].map((project, index) => (
+                  <ProjectCard
+                    project={project}
+                    t={t}
+                    lang={lang}
+                    variant="card"
+                    decorative={index >= row1.length}
+                  />
+                ))}
+              </div>
+            </div>
+            <div class="overflow-hidden mb-3 [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)] w-full">
+              <div class="flex w-max gap-3 animate-marquee-right hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]">
+                {[...row2, ...row2].map((project, index) => (
+                  <ProjectCard
+                    project={project}
+                    t={t}
+                    lang={lang}
+                    variant="card"
+                    decorative={index >= row2.length}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div
+            data-projects-list-wrap
+            class="grid grid-cols-1 md:grid-cols-2 gap-3"
+          >
+            {displayProjects.map((project) => (
+              <ProjectCard
+                project={project}
+                t={t}
+                lang={lang}
+                variant="list"
+              />
+            ))}
+            <div
+              data-projects-empty
+              class="hidden md:col-span-2 rounded-xl border border-zinc-800/70 bg-zinc-900/40 px-4 py-6 text-center"
+            >
+              <p class="text-sm text-zinc-400">{t("noProjectsMatch")}</p>
+              <button
+                type="button"
+                data-clear-filters
+                class="mt-3 cursor-pointer rounded-lg border border-zinc-700 px-3 py-1.5 font-mono text-[11px] text-zinc-200 transition-colors hover:bg-zinc-800"
+              >
+                {t("projectsClearFilters")}
+              </button>
+            </div>
+          </div>
+        </>
+      )
+    }
+  </div>
+</section>
+
+<script>
+  import "../lib/projects-enhance.js";
+</script>

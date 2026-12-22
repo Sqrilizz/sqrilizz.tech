@@ -1,0 +1,109 @@
+---
+import Chip from "./Chip.astro";
+import LocationLink from "./LocationLink.astro";
+import DiscordNowPlaying from "./DiscordNowPlaying.svelte";
+
+const { lang, t } = Astro.props;
+
+const birthDate = "2011-07-09";
+const ageYears =
+  (Date.now() - new Date(`${birthDate}T00:00:00+02:00`).getTime()) /
+  (1000 * 60 * 60 * 24 * 365.25);
+const tallinnTime = new Intl.DateTimeFormat("en-GB", {
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Europe/Tallinn",
+}).format(new Date());
+
+const discordStrings = t.dictSubset([
+  "nothingPlaying",
+  "listeningSpotify",
+  "elapsed",
+  "statusOnline",
+  "statusIdle",
+  "statusDnd",
+  "statusOffline",
+  "nowPlaying",
+]);
+---
+
+<section id="about" class="py-20 px-6">
+  <div class="max-w-3xl mx-auto">
+    <h2
+      class="reveal text-[26px] font-semibold tracking-[-0.01em] text-white mb-8"
+    >
+      {t("aboutTitle")}
+    </h2>
+
+    <div class="grid grid-cols-1 gap-8 md:grid-cols-5 md:items-start">
+      <div class="reveal md:col-span-3">
+        <p class="text-[15px] leading-[1.9] text-zinc-200 sm:text-base">
+          {t("aboutIntroA")}
+          <LocationLink
+            variant="chip"
+            label={t("aboutCityInline")}
+            place={t("heroLocation")}
+            meta={tallinnTime}
+            metaLive={true}
+          />
+          {t("aboutIntroB")}
+        </p>
+
+        <p class="mt-4 text-sm leading-[1.95] text-zinc-400">
+          {t("aboutStackA")}
+          <Chip icon="rust" iconColor="#E2714A">Rust</Chip>
+          {" "}
+          <Chip icon="elixir" iconColor="#8E6DA8" hint={t("elixirHint")}
+            >Elixir</Chip
+          >
+          {t("aboutStackB")}
+        </p>
+
+        <p class="mt-4 text-sm leading-[1.95] text-zinc-400">
+          {t("aboutP3")}
+          <span
+            class="group relative cursor-help underline decoration-zinc-500 decoration-dotted underline-offset-4 transition-colors hover:text-zinc-100 hover:decoration-zinc-300"
+          >
+            {t("aboutWorkClaim")}
+            <span
+              aria-hidden="true"
+              class="pointer-events-none absolute bottom-full right-0 z-30 mb-2 hidden translate-y-1 whitespace-nowrap rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 font-sans text-[11px] text-zinc-300 opacity-0 shadow-xl transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100 md:block"
+            >
+              {t("aboutJokeHint")}
+            </span>
+          </span>
+          .
+        </p>
+
+        <div class="mt-5">
+          <span
+            class="group relative inline-flex cursor-help items-center gap-1.5 font-mono text-[11px] text-zinc-400"
+          >
+            <span>
+              <span data-age-value data-birth={birthDate}
+                >{ageYears.toFixed(2)}</span
+              >{" "}
+              {t("yearsAlive")}
+            </span>
+            <span
+              class="pointer-events-none absolute bottom-full left-0 mb-2 whitespace-nowrap rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 font-sans text-[11px] text-zinc-300 opacity-0 shadow-xl transition-opacity group-hover:opacity-100"
+            >
+              July 9, 2011
+            </span>
+          </span>
+        </div>
+      </div>
+
+      <div class="reveal md:col-span-2" style="--reveal-delay:80ms">
+        <div class="mb-2.5 flex items-center gap-2">
+          <span
+            class="font-mono text-[11px] uppercase tracking-wider text-zinc-400"
+          >
+            {t("currentlyDoing")}
+          </span>
+        </div>
+        <DiscordNowPlaying client:load strings={discordStrings} />
+      </div>
+    </div>
+  </div>
+</section>

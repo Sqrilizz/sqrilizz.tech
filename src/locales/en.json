@@ -148,5 +148,14 @@
   "notFoundLabel": "page missing",
   "notFoundLost_one": "{{count}} person got lost here",
   "notFoundLost_other": "{{count}} people got lost here",
-  "notFoundCounting": "counting visitors…"
+  "notFoundCounting": "counting visitors…",
+  "commandPlaceholder": "Jump to…",
+  "commandOpen": "jump to",
+  "commandHint": "navigate · open · esc",
+  "guestbookSearch": "search stickers…",
+  "guestbookNoMatch": "no stickers match that search",
+  "builtAt": "built",
+  "commandSeason": "winter theme on/off",
+  "projectsFound_one": "{{count}} project",
+  "projectsFound_other": "{{count}} projects"
 }

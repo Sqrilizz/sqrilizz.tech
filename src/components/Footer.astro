@@ -1,0 +1,118 @@
+---
+import Icon from "./Icon.astro";
+
+const { lang, t, enPath, ruPath } = Astro.props;
+
+const now = new Date();
+const isJanuary = now.getMonth() === 0;
+const guessSeason =
+  now.getMonth() === 11 || (isJanuary && now.getDate() <= 15);
+const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const days = Math.max(
+  0,
+  Math.round(
+    (new Date(now.getFullYear() + 1, 0, 1).getTime() - today.getTime()) /
+      86400000,
+  ),
+);
+---
+
+<footer class="border-t border-zinc-900 py-8 px-6">
+  <div
+    class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-3"
+  >
+    <div class="flex items-center gap-3">
+      <span class="text-sm text-zinc-400">
+        sqrilizz · {now.getFullYear()}
+      </span>
+
+      <span class="flex items-center gap-1 font-mono text-[11px]">
+        <a
+          href={enPath}
+          aria-pressed={lang === "en"}
+          class:list={[
+            "cursor-pointer uppercase transition-colors",
+            lang === "en"
+              ? "text-zinc-200"
+              : "text-zinc-500 hover:text-zinc-300",
+          ]}
+        >
+          en
+        </a>
+        <a
+          href={ruPath}
+          aria-pressed={lang === "ru"}
+          class:list={[
+            "cursor-pointer uppercase transition-colors",
+            lang === "ru"
+              ? "text-zinc-200"
+              : "text-zinc-500 hover:text-zinc-300",
+          ]}
+        >
+          ru
+        </a>
+      </span>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <a
+        href={lang === "ru" ? "/ru/certificates" : "/certificates"}
+        class="font-mono text-[11px] uppercase tracking-wider text-zinc-500 transition-colors hover:text-zinc-200"
+      >
+        {t("certificatesTitle")}
+      </a>
+
+      <span
+        data-newyear
+        data-happy={t("happyNewYear")}
+        data-template={t("newYearIn", { days })}
+        hidden={!guessSeason}
+        class="text-[11px] font-mono text-amber-300/85"
+      >
+        {isJanuary ? t("happyNewYear") : t("newYearIn", { days })}
+      </span>
+
+      <button
+        type="button"
+        data-season-toggle
+        data-label-on={t("seasonToggleOn")}
+        data-label-off={t("seasonToggleOff")}
+        aria-pressed={guessSeason}
+        aria-label={guessSeason ? t("seasonToggleOff") : t("seasonToggleOn")}
+        title={guessSeason ? t("seasonToggleOff") : t("seasonToggleOn")}
+        class:list={[
+          "inline-flex h-11 w-11 items-center justify-center rounded-lg border transition-colors duration-200 cursor-pointer",
+          guessSeason
+            ? "border-amber-300/30 bg-amber-300/10 text-amber-300 hover:bg-amber-300/20"
+            : "border-zinc-800 text-zinc-600 hover:border-zinc-700 hover:bg-zinc-900 hover:text-zinc-300",
+        ]}
+      >
+        <Icon name="snowflake" size={14} />
+      </button>
+    </div>
+  </div>
+
+  <div class="mx-auto mt-10 flex max-w-3xl flex-col items-center gap-3">
+    <img
+      src="/sqrilizz-signature.svg"
+      alt=""
+      aria-hidden="true"
+      width="650"
+      height="200"
+      class="h-auto w-[230px] max-w-[65%] opacity-50 transition-opacity duration-300 hover:opacity-90"
+    />
+    <div class="flex items-center gap-3">
+      <span class="font-mono text-[10px] uppercase tracking-wider text-zinc-600">
+        {t("builtAt")} {now.toISOString().slice(0, 10)}
+      </span>
+      <button
+        type="button"
+        data-command-open
+        class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-zinc-800 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-500 transition-colors hover:border-zinc-700 hover:text-zinc-200"
+      >
+        <kbd>Ctrl K</kbd>
+        <span>{t("commandOpen")}</span>
+      </button>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,309 @@
+---
+import Icon from "./Icon.astro";
+import { formatNumber } from "../data/projects.js";
+import { timeAgo } from "../data/github.js";
+
+const langColors = {
+  Assembly: "#6E4C13",
+  Astro: "#ff5a03",
+  Batchfile: "#C1F12E",
+  Brainfuck: "#2F2530",
+  C: "#555555",
+  "C++": "#f34b7d",
+  "C#": "#7355dd",
+  CSS: "#663399",
+  Clojure: "#db5855",
+  "Common Lisp": "#3fb68b",
+  Crystal: "#000100",
+  D: "#ba595e",
+  Dart: "#00B4AB",
+  Dockerfile: "#384d54",
+  Elixir: "#8847B9",
+  "Emacs Lisp": "#c065db",
+  Erlang: "#B83998",
+  "F#": "#b845fc",
+  GLSL: "#5686a5",
+  Go: "#00ADD8",
+  Groovy: "#4298b8",
+  HLSL: "#aace60",
+  HTML: "#e34c26",
+  Haskell: "#5e5086",
+  Java: "#b07219",
+  JavaScript: "#f1e05a",
+  Julia: "#a270ba",
+  Kotlin: "#A97BFF",
+  Less: "#1d365d",
+  Lua: "#000080",
+  Makefile: "#427819",
+  Nim: "#ffc200",
+  "Objective-C": "#438eff",
+  PHP: "#4F5D95",
+  Perl: "#0298c3",
+  PowerShell: "#012456",
+  Python: "#3572A5",
+  R: "#198CE7",
+  Ruby: "#701516",
+  Rust: "#dea584",
+  SCSS: "#c6538c",
+  Scala: "#c22d40",
+  Shell: "#89e051",
+  Solidity: "#AA6746",
+  Svelte: "#ff3e00",
+  Swift: "#F05138",
+  TeX: "#3D6117",
+  TypeScript: "#3178c6",
+  Vala: "#a56de2",
+  Vue: "#41b883",
+  Zig: "#ec915c",
+};
+
+const langIcons = {
+  Astro: "astro",
+  C: "c",
+  "C++": "cplusplus",
+  "C#": "sharp",
+  CSS: "css3",
+  Clojure: "clojure",
+  Dart: "dart",
+  Dockerfile: "docker",
+  Elixir: "elixir",
+  Erlang: "erlang",
+  Go: "go",
+  HTML: "html5",
+  Haskell: "haskell",
+  Java: "openjdk",
+  JavaScript: "javascript",
+  Kotlin: "kotlin",
+  Less: "less",
+  Lua: "lua",
+  PHP: "php",
+  Perl: "perl",
+  Python: "python",
+  Ruby: "ruby",
+  Rust: "rust",
+  SCSS: "sass",
+  Scala: "scala",
+  Shell: "gnubash",
+  Solidity: "solidity",
+  Svelte: "svelte",
+  Swift: "swift",
+  TypeScript: "typescript",
+  Vue: "vue",
+  Zig: "zig",
+};
+
+const { project, t, lang = "en", variant = "list", decorative = false } =
+  Astro.props;
+const searchText = [
+  project.title,
+  project.description,
+  project.language,
+  ...(project.topics || []),
+]
+  .filter(Boolean)
+  .join(" ")
+  .toLowerCase();
+---
+
+{
+  variant === "card" ? (
+    <a
+      href={project.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-hidden={decorative || undefined}
+      tabindex={decorative ? -1 : undefined}
+      class:list={[
+        "group flex-shrink-0 w-72 rounded-xl border p-4 transition duration-200 hover:-translate-y-0.5 hover:border-zinc-700 hover:bg-zinc-900/60 focus-visible:border-zinc-500",
+        project.isNowBuilding
+          ? "border-emerald-500/60 bg-emerald-950/20"
+          : "border-zinc-800/70 bg-zinc-900/40",
+      ]}
+    >
+      <div class="flex items-center gap-3 mb-2">
+        <img
+          src={project.logo}
+          alt=""
+          width="32"
+          height="32"
+          loading="lazy"
+          decoding="async"
+          class="w-8 h-8 rounded-lg flex-shrink-0 bg-zinc-800"
+          onerror="this.onerror=null;this.src='https://github.com/Sqrilizz.png'"
+        />
+        <div class="min-w-0">
+          <div class="flex min-w-0 items-center gap-2">
+            <h3 class="truncate text-sm font-medium text-zinc-100 transition-colors group-hover:text-white">
+              {project.title}
+            </h3>
+            {project.isNowBuilding && (
+              <span class="flex-shrink-0 rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wide text-emerald-300">
+                {t("nowBuilding")}
+              </span>
+            )}
+          </div>
+          {project.language && (
+            <span class="flex items-center gap-1.5 text-[11px] text-zinc-400 font-mono">
+              {
+                langIcons[project.language] ? (
+                  <Icon
+                    name={langIcons[project.language]}
+                    size={12}
+                    class="flex-shrink-0"
+                    style={`color:${langColors[project.language] || "#a1a1aa"}`}
+                  />
+                ) : (
+                  <span
+                    class="w-1.5 h-1.5 rounded-full"
+                    style={`background-color:${langColors[project.language] || "#666"}`}
+                  />
+                )
+              }
+              {project.language}
+            </span>
+          )}
+        </div>
+      </div>
+      <p class="text-zinc-400 text-[13px] leading-relaxed line-clamp-2 mb-3">
+        {project.description}
+      </p>
+      <div class="flex items-center gap-3 text-xs text-zinc-400 font-mono">
+        {project.stars > 0 && (
+          <span class="flex items-center gap-1">
+            <Icon name="star" size={10} class="text-amber-400/80" />{" "}
+            {formatNumber(project.stars)}
+          </span>
+        )}
+        {project.downloads > 0 && (
+          <span class="flex items-center gap-1">
+            <Icon name="download" size={9} /> {formatNumber(project.downloads)}
+          </span>
+        )}
+        <div class="flex items-center gap-1.5 ml-auto">
+          {project.source === "github" && (
+            <Icon
+              name="github"
+              size={13}
+              class="text-zinc-600 group-hover:text-zinc-400 transition-colors"
+            />
+          )}
+          {project.hasModrinth && (
+            <Icon
+              name="modrinth"
+              size={13}
+              class="text-zinc-600 group-hover:text-emerald-400 transition-colors"
+            />
+          )}
+        </div>
+      </div>
+    </a>
+  ) : (
+    <a
+      href={project.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-project-card
+      data-search={searchText}
+      data-language={project.language || ""}
+      data-stars={project.stars || 0}
+      data-updated={project.updatedAt || ""}
+      data-name={project.title}
+      class:list={[
+        "group block rounded-xl border p-4 transition duration-200 hover:-translate-y-0.5 hover:border-zinc-700/80 hover:bg-zinc-900/50",
+        project.isNowBuilding
+          ? "border-emerald-500/60 bg-emerald-950/20"
+          : "border-zinc-800/60 bg-zinc-900/30",
+      ]}
+    >
+      <div class="flex items-start justify-between gap-3 mb-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <img
+            src={project.logo}
+            alt=""
+            width="32"
+            height="32"
+            loading="lazy"
+            decoding="async"
+            class="w-8 h-8 rounded-lg flex-shrink-0 bg-zinc-800"
+            onerror="this.onerror=null;this.src='https://github.com/Sqrilizz.png'"
+          />
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h3 class="truncate text-sm font-medium text-zinc-100 transition-colors group-hover:text-white">
+                {project.title}
+              </h3>
+              {project.isNowBuilding && (
+                <span class="flex-shrink-0 rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wide text-emerald-300">
+                  {t("nowBuilding")}
+                </span>
+              )}
+            </div>
+            {project.language && (
+              <span class="flex items-center gap-1.5 text-[11px] text-zinc-400 font-mono">
+                {
+                  langIcons[project.language] ? (
+                    <Icon
+                      name={langIcons[project.language]}
+                      size={12}
+                      class="flex-shrink-0"
+                      style={`color:${langColors[project.language] || "#a1a1aa"}`}
+                    />
+                  ) : (
+                    <span
+                      class="w-1.5 h-1.5 rounded-full"
+                      style={`background-color:${langColors[project.language] || "#666"}`}
+                    />
+                  )
+                }
+                {project.language}
+              </span>
+            )}
+          </div>
+        </div>
+        <Icon
+          name="external-link"
+          size={13}
+          class="text-zinc-600 group-hover:text-zinc-400 transition-colors flex-shrink-0 mt-1"
+        />
+      </div>
+
+      <p class="text-zinc-400 text-[13px] leading-relaxed line-clamp-2 mb-3">
+        {project.description}
+      </p>
+
+      <div class="flex items-center justify-between gap-3 pt-2 border-t border-zinc-800/40 text-xs text-zinc-400 font-mono">
+        <div class="flex items-center gap-3">
+          {project.stars > 0 && (
+            <span class="flex items-center gap-1">
+              <Icon name="star" size={10} class="text-amber-400/80" />{" "}
+              {formatNumber(project.stars)}
+            </span>
+          )}
+          {project.downloads > 0 && (
+            <span class="flex items-center gap-1">
+              <Icon name="download" size={9} />{" "}
+              {formatNumber(project.downloads)}
+            </span>
+          )}
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-zinc-500">{timeAgo(project.updatedAt, lang)}</span>
+          {project.source === "github" && (
+            <Icon
+              name="github"
+              size={13}
+              class="text-zinc-600 group-hover:text-zinc-400 transition-colors"
+            />
+          )}
+          {project.hasModrinth && (
+            <Icon
+              name="modrinth"
+              size={13}
+              class="text-zinc-600 group-hover:text-emerald-400 transition-colors"
+            />
+          )}
+        </div>
+      </div>
+    </a>
+  )
+}

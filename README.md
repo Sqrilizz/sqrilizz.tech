@@ -1,186 +1,133 @@
-# Sqrilizz Portfolio
+# Sqrilizz Portfolio (Astro + Svelte 5 migration copy)
 
-Personal portfolio for Matvei (Sqrilizz) — a single-page React app with a GitHub
-activity graph, live Discord presence, a now-playing lyric card, a seasonal
-theme and an interactive sticker guestbook.
+Personal portfolio for Matvei (Sqrilizz). This copy is the Astro/Svelte 5
+migration of the original React app; the original lives next to it in
+`../Skoleroz` and is untouched. Compare the two before replacing anything.
 
 ## Stack
 
-- Vite + React 18
-- Tailwind CSS (plus a little hand-written CSS in `src/index.css`)
-- framer-motion
-- i18next / react-i18next (English / Russian, English by default)
-- lucide-react for UI icons, react-icons (Simple Icons) for brand marks
-- Vercel Functions + Vercel KV
+- Astro 7 (static output) + Svelte 5 islands
+- Tailwind CSS 3 (classes and `src/styles/global.css` carried over)
+- No React, framer-motion, react-i18next, lucide-react or react-icons.
+  Icons are one generated SVG sprite (`src/lib/icons.js`, built from the
+  old simple-icons/lucide path data) rendered with `<use>`.
+- Vercel Functions in `api/` are unchanged, as are `public/`, `scripts/`
+  and the `/play/` Godot landing.
 
-### Fonts
+## JS budget
 
-| Role | Family |
+Static-first: hero, about text, projects, setup, certificates, contact and
+footer are plain Astro → HTML at build time. JavaScript ships only for:
+
+| Chunk | Why |
 | --- | --- |
-| Display (hero name) | Lora |
-| Headings, nav, buttons | Manrope |
-| Body copy | Source Serif 4 |
-| Metadata, chips, labels | system monospace |
+| Svelte runtime + `DiscordNowPlaying` (~58 KB) | Lanyard WebSocket presence, Spotify, synced lyrics |
+| Svelte runtime (shared) + `Guestbook` (~26 KB, `client:visible`) | sticker board, composer, drag, toasts |
+| `livebits.js` (~4 KB) | age, Tallinn time, weather, copy-discord, visitor counter, console greeting |
+| `season.js` (shared chunk) | winter theme toggle + snowfall canvas |
+| `projects-enhance.js` (shared chunk) | search / filter / sort / list-carousel toggle over server-rendered cards |
+| hero script (~1 KB) | avatar + status dot from the same `discord-update` event |
 
-Families live in CSS variables at the top of `src/index.css` and are loaded from
-Google Fonts in `index.html`.
+For comparison the React build shipped a single ~455 KB JS bundle.
+
+## Data at build time
+
+GitHub repos, Modrinth downloads, recent commits, the contribution graph
+and the top repo are fetched during `astro build` (`src/data/projects.js`,
+`src/data/github.js`) and baked into the HTML. If GitHub is unreachable the
+build logs a warning and falls back to the static snapshot that already
+lived in the old `src/config/projects.js`. Between deploys the numbers are
+therefore as fresh as the last build.
+
+Language is build-time routing instead of client i18next: `/` is English,
+`/ru/` is Russian (same for `/certificates/`). The footer switcher is a
+plain link; no i18n JS ships. `localStorage` keys used by the React version
+(`sqrilizz:lang`, `sqrilizz:season-theme`, `projects_view_mode`,
+`stickerbook:*`, lyrics cache) are read the same way.
+
+## Intentional changes vs the React version
+
+- Entry animations (framer-motion `whileInView`) became CSS scroll-driven
+  reveals (`animation-timeline: view()`) with an IntersectionObserver
+  fallback (`src/lib/reveal.js`) and per-block `--reveal-delay` stagger.
+- The contribution-graph snake is back as a tiny vanilla script
+  (`src/lib/github-graph.js`): same greedy path and tail, but it pauses
+  off-screen and when the tab is hidden, and the cell tooltip follows the
+  mouse with viewport-edge clamping instead of a fixed offset.
+- The typing effect is back as a small script (`src/lib/typing.js`) with
+  the same speeds, reduced-motion support and a hidden-tab pause.
+- Certificate previews use `:target` overlays; Escape closes and scroll
+  locks via `src/lib/cert-preview.js`.
+- Vercel Analytics + Speed Insights are the only analytics (deferred,
+  idle callback, production only, `src/lib/analytics.js`). The old
+  GoatCounter tag was removed so visits are not double-counted.
+- The 404 page is a real static `404.html`; Russian text applies from
+  `localStorage` when present.
+- Dev server proxies `/api/*` to the Vercel functions (`astro.config.mjs`),
+  so the guestbook works locally without KV (in-memory fallback), like the
+  old Vite plugin — now for visitor/not-found/github-projects too.
+
+## New in the Astro copy (not in the React version)
+
+- Ctrl/Cmd+K command palette (`src/lib/command-palette.js`): jump to
+  sections/certificates, switch language, copy Discord/email, toggle the
+  winter theme. Footer has a matching button.
+- Guestbook search filters stickers by name/text.
+- Spotify/activity progress bars in the presence card.
+- Project cards show relative update time ("36d ago").
+- Footer shows the build date.
+- Normalized project title matching merges GitHub/Modrinth duplicates
+  (`Sqrilizz-Reports` + `Sqrilizz's Reports` were two cards before).
+- Project filters live in the URL (`?q=&lang=&sort=&view=`) with a live
+  result count; cards show the GitHub Linguist color and brand icon of
+  their language.
+- Open Sans is self-hosted from `public/fonts/` (latin + cyrillic subsets,
+  no Google Fonts requests); `npm run verify` also enforces a bundle
+  budget (`scripts/check-bundle.mjs`).
 
 ## Setup
 
 ```bash
 npm install
-npm run dev
-```
-
-Build and preview:
-
-```bash
-npm run build
+npm run dev      # astro dev on :4321, /api/* proxied locally
+npm run build    # prebuild fetches the Godot web build if PLAY_BUILD_URL set
 npm run preview
 ```
 
-## Project layout
+## Layout
 
 ```
 src/
-  components/
-    sections/   page sections (hero, about, projects, setup, guestbook, contact, footer)
-    guestbook/  sticker board, composer, toasts, API client
-    ui/         weather, Discord presence, GitHub graph, lyrics, snowfall, chips
-  config/       contact email, Discord/Lanyard, GitHub/Modrinth settings
-  context/      seasonal theme provider
-  hooks/        age, local time, media query, commits, music track, synced lyrics
-  locales/      en.json / ru.json
-api/
-  guestbook.js  sticker board API (Vercel Function + KV)
-  visitor.js    visitor counter API
+  pages/        index (EN), ru/index, certificates, ru/certificates, 404
+  layouts/      BaseLayout (head, OG, Discord embed, icon sprite, season)
+  components/   Astro sections + DiscordNowPlaying.svelte + Guestbook.svelte
+  data/         build-time GitHub/Modrinth fetches
+  lib/          i18n, icons, discord/music, guestbook utils+api, small scripts
+  locales/      en.json / ru.json (unchanged)
+  config/       contact email, certificates (unchanged)
+  styles/       global.css (old index.css + reveal/roles/confetti keyframes)
+api/            Vercel Functions (unchanged)
+public/play/    Godot landing + game build (unchanged)
 ```
 
-## Data sources
+## SEO
 
-| What | Source |
-| --- | --- |
-| Discord presence, Spotify | Lanyard (WebSocket) |
-| Repositories, commits | GitHub API |
-| Download counts | Modrinth API |
-| Weather | Open-Meteo |
-| Contribution graph | github-contributions-api.jogruber.de |
-| Lyrics | LRCLIB |
-
-## Configuration
-
-- `src/config/contact.js` — public email
-- `src/config/discord.js` — Discord user id and Lanyard endpoints
-- `src/config/projects.js` — GitHub/Modrinth usernames, exclusions, fallbacks
-- `src/config/certificates.js` — certificate entries for `/certificates`
-- `src/components/sections/SetupSection.jsx` — hardware, software, languages
-- `src/locales/*.json` — UI copy
-- `index.html` — meta tags, OG image, Discord embed
-
-## Certificates
-
-`/certificates` lists credentials from `src/config/certificates.js`. To add one:
-
-```bash
-# preview image (webp) + compressed pdf in public/certificates/
-pdftoppm -png -r 120 -singlefile cert.pdf /tmp/cert
-magick /tmp/cert.png -resize 1400x -quality 86 public/certificates/<slug>.webp
-gs -sDEVICE=pdfwrite -dPDFSETTINGS=/ebook -dNOPAUSE -dBATCH \
-  -sOutputFile=public/certificates/<slug>.pdf cert.pdf
-```
-
-Then append an entry with `id`, `title`, `issuer`, `date`, optional
-`credentialId`, `verifyUrl`, `image`, and `file`. The page sorts by `date`
-(newest first).
-
-## Seasonal theme
-
-The winter theme turns on automatically from December 1 to January 15. It adds
-snowfall, warm accents and a new-year countdown. Use the snowflake button in the
-footer to turn it on or off at any time; the choice is saved in `localStorage`
-under `sqrilizz:season-theme`.
-
-## Sticker guestbook
-
-Notes are stored in Vercel KV. The section works as a draggable board on desktop
-and as a readable feed on mobile. Only the author can move, edit or delete a note
-(the secret is kept in `localStorage`). The API validates length, blocks links
-and slurs, rate-limits posts and deduplicates likes by IP.
-
-Old notes are migrated from the previous Redis list automatically on the first
-request after deployment.
-
-### Environment
-
-Create `.env.local` for local development if you want to use a real KV store:
-
-```env
-KV_REST_API_URL=
-KV_REST_API_TOKEN=
-```
-
-Without KV the guestbook falls back to an in-memory store, which is enough for
-local UI work but resets when the dev server restarts.
-
-## Maintenance
-
-Daily guestbook dumps land in Vercel Blob under `guestbook/` (cron at 03:00,
-last 14 kept). The endpoint is protected by `CRON_SECRET`.
-
-```bash
-# manual backup
-curl -H "Authorization: Bearer $CRON_SECRET" https://www.sqrilizz.tech/api/backup
-
-# list / restore a dump (secrets are stripped, so restored notes get new ones)
-node --env-file=.env.local scripts/restore-guestbook.mjs guestbook/2026-12-12T03-00-00-000Z.json
-node --env-file=.env.local scripts/restore-guestbook.mjs https://…blob… --clear
-```
-
-`scripts/clean-guestbook.mjs` lists, filters and wipes notes:
-
-```bash
-node --env-file=.env.local scripts/clean-guestbook.mjs                 # dry run
-node --env-file=.env.local scripts/clean-guestbook.mjs --all --apply   # wipe
-node --env-file=.env.local scripts/clean-guestbook.mjs --match=/^request\d+/i --apply
-```
-
-Visitor dedupe keys and guestbook rate-limit keys store a salted SHA-256 of the
-IP, never the address. Set `IP_HASH_SALT` in production.
-
-## Playable web build
-
-`/play/` is a static landing page that warns about the download and links to the
-original game. The Godot build lives in `public/play/game/` and is served at
-`/play/game/`. Only the landing page is tracked by git; the game folder is
-generated.
-
-Rebuild it from the game project:
-
-```bash
-godot --headless --path . --export-release "Web" /path/to/Skoleroz/public/play/game/index.html
-```
-
-The game project needs `rendering/renderer/rendering_method.web="gl_compatibility"`
-in `project.godot` and a `Web` export preset with thread support disabled. The
-preset also excludes `multiplayer/` assets, which cuts the package from 667 MB to
-379 MB and is what makes 2D text render correctly in the browser.
-
-In development the Vite server redirects `/play` and `/play/game` to their trailing
-slash form so the export resolves its relative assets. On Vercel the `/play/(.*)`
-header rule relaxes the CSP for WebAssembly and the SPA rewrite excludes the path.
-
-The build is not committed to git because `index.pck` is 379 MB. Pack the export
-into a tarball, upload it as a GitHub Release asset, and set `PLAY_BUILD_URL` to
-that asset URL in the Vercel project. `npm run build` runs
-`scripts/fetch-play-build.mjs`, which downloads and extracts the tarball into
-`public/play/game/` before Vite builds.
-
-```bash
-tar -czf play-web.tar.gz -C public/play/game .
-gh release create web-build play-web.tar.gz -t "Web game build"
-```
+`@astrojs/sitemap` generates `/sitemap-index.xml` from the real routes
+(`/`, `/ru/`, `/certificates/`, `/ru/certificates/`); the old hand-written
+`public/sitemap.xml` is gone. EN/RU pages carry `hreflang` alternates plus
+`x-default` via `alternatePaths` in `BaseLayout`.
 
 ## Deploy
 
-Deployed on Vercel. `vercel.json` contains security headers, CSP and SPA
-rewrites.
+Vercel: `vercel.json` keeps the security headers, CSP, `/play/` rewrites
+and the daily backup cron; the SPA rewrite is gone because Astro emits real
+routes and `404.html`. `outputDirectory` stays `dist`.
+
+Build-time data needs `GITHUB_TOKEN` in the Vercel project env (Production
+build) to avoid unauthenticated GitHub rate limits; without it the build
+logs a warning and falls back to the static project snapshot.
+
+Because project/download numbers are baked in at build time, trigger a
+daily rebuild: create a Vercel Deploy Hook, store its URL as the GitHub
+secret `VERCEL_DEPLOY_HOOK`, and `.github/workflows/daily-rebuild.yml`
+POSTs it every day at 03:23 UTC (after the 03:00 guestbook backup).

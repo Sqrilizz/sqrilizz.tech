@@ -1,0 +1,190 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { createTranslator } from "../lib/i18n.js";
+
+const t = createTranslator("en");
+const SECTIONS = ["about", "projects", "setup", "guestbook", "contact"];
+const QUIPS = ["notFoundQuip1", "notFoundQuip2", "notFoundQuip3"];
+const quipIndex = Math.floor(Math.random() * QUIPS.length);
+---
+
+<BaseLayout
+  lang="en"
+  title={`${t("notFoundTitle")} — Sqrilizz`}
+  description={t("notFoundText")}
+  canonicalPath="/404"
+  noindex={true}
+  season={false}
+  icons={false}
+>
+  <main class="relative flex min-h-screen items-center overflow-hidden px-6 py-20">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+      <img
+        src="/404.gif"
+        alt=""
+        class="h-full w-full object-cover opacity-45 motion-reduce:hidden"
+      />
+      <div
+        class="absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/85 to-zinc-950/35"
+      >
+      </div>
+      <div
+        class="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-zinc-950 to-transparent"
+      >
+      </div>
+    </div>
+
+    <div class="relative mx-auto w-full max-w-3xl">
+      <div class="relative">
+        <span
+          aria-hidden="true"
+          class="pointer-events-none absolute -left-2 -top-16 select-none font-mono text-[112px] font-semibold leading-none tracking-[-0.06em] text-white/[0.05] md:-top-24 md:text-[164px]"
+        >
+          404
+        </span>
+
+        <span
+          data-i18n="notFoundLabel"
+          class="relative font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-300"
+        >
+          {t("notFoundLabel")}
+        </span>
+
+        <h1
+          data-i18n="notFoundTitle"
+          class="relative mt-3 text-[40px] font-semibold leading-[1.02] tracking-[-0.03em] text-white md:text-[64px]"
+        >
+          {t("notFoundTitle")}
+        </h1>
+      </div>
+
+      <p
+        data-i18n="notFoundText"
+        class="mt-4 max-w-md text-sm leading-relaxed text-zinc-300"
+      >
+        {t("notFoundText")}
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center gap-2">
+        <a
+          href="/"
+          data-i18n="notFoundBack"
+          class="inline-flex h-11 items-center rounded-lg border border-zinc-600 bg-zinc-100/95 px-4 font-mono text-[11px] uppercase tracking-wider text-zinc-950 transition-colors hover:bg-white"
+        >
+          {t("notFoundBack")}
+        </a>
+        <button
+          type="button"
+          id="notfound-random"
+          data-i18n="notFoundRandom"
+          class="inline-flex h-11 cursor-pointer items-center rounded-lg border border-zinc-700 bg-zinc-950/60 px-4 font-mono text-[11px] uppercase tracking-wider text-zinc-200 backdrop-blur-sm transition-colors hover:border-zinc-500 hover:text-white"
+        >
+          {t("notFoundRandom")}
+        </button>
+      </div>
+
+      <div class="mt-8 w-full max-w-[420px]">
+        <div
+          class="aspect-video overflow-hidden rounded-xl border border-zinc-700/70 bg-zinc-950/70"
+        >
+          <iframe
+            id="notfound-radio"
+            src="https://www.youtube-nocookie.com/embed/lTRiuFIWV54?rel=0"
+            title={t("notFoundRadio")}
+            allow="autoplay; encrypted-media; picture-in-picture; clipboard-write"
+            allowfullscreen
+            class="h-full w-full"></iframe>
+        </div>
+        <p
+          data-i18n="notFoundCaption"
+          class="mt-2 font-mono text-[11px] text-zinc-400"
+        >
+          {t("notFoundCaption")}
+        </p>
+      </div>
+
+      <div
+        class="mt-10 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/10 pt-4 font-mono text-[11px] text-zinc-400"
+      >
+        <span class="truncate">
+          GET <span id="notfound-path" class="text-zinc-200">/</span> → 404
+        </span>
+        <span aria-hidden="true" class="text-zinc-700">·</span>
+        <span id="notfound-lost" class="tabular-nums">
+          {t("notFoundCounting")}
+        </span>
+      </div>
+      <p
+        id="notfound-quip"
+        data-quip-index={quipIndex}
+        class="mt-2 max-w-sm text-sm leading-relaxed text-zinc-400"
+      >
+        {t(QUIPS[quipIndex])}
+      </p>
+    </div>
+  </main>
+
+  <script>
+    import en from "../locales/en.json";
+    import ru from "../locales/ru.json";
+
+    const dictionaries = { en, ru };
+    const SECTIONS = ["about", "projects", "setup", "guestbook", "contact"];
+    const QUIPS = ["notFoundQuip1", "notFoundQuip2", "notFoundQuip3"];
+
+    let lang = "en";
+    try {
+      if (localStorage.getItem("sqrilizz:lang") === "ru") lang = "ru";
+    } catch {}
+    const dict = dictionaries[lang];
+
+    function plural(key, count) {
+      const category = new Intl.PluralRules(lang).select(count);
+      const template =
+        dict[`${key}_${category}`] ?? dict[`${key}_other`] ?? "";
+      return template.replace("{{count}}", String(count));
+    }
+
+    if (lang === "ru") {
+      document.documentElement.lang = "ru";
+      document.title = `${dict.notFoundTitle} — Sqrilizz`;
+      document
+        .querySelectorAll("[data-i18n]")
+        .forEach((element) => {
+          const key = element.dataset.i18n;
+          if (dict[key]) element.textContent = dict[key];
+        });
+      const radio = document.getElementById("notfound-radio");
+      if (radio && dict.notFoundRadio) radio.title = dict.notFoundRadio;
+      const quip = document.getElementById("notfound-quip");
+      if (quip) {
+        const picked = QUIPS[Math.floor(Math.random() * QUIPS.length)];
+        quip.textContent = dict[picked] || quip.textContent;
+      }
+    }
+
+    const pathElement = document.getElementById("notfound-path");
+    if (pathElement) pathElement.textContent = window.location.pathname;
+
+    document
+      .getElementById("notfound-random")
+      ?.addEventListener("click", () => {
+        const section =
+          SECTIONS[Math.floor(Math.random() * SECTIONS.length)];
+        window.location.href = `/#${section}`;
+      });
+
+    const lostElement = document.getElementById("notfound-lost");
+    fetch("/api/not-found")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (!lostElement) return;
+        if (data?.success && typeof data.hits === "number") {
+          lostElement.textContent = plural("notFoundLost", data.hits);
+        } else {
+          lostElement.remove();
+        }
+      })
+      .catch(() => lostElement?.remove());
+  </script>
+</BaseLayout>

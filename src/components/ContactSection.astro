@@ -1,0 +1,103 @@
+---
+import Icon from "./Icon.astro";
+import { CONTACT_EMAIL } from "../config/contact.js";
+
+const { t } = Astro.props;
+
+const cardClass =
+  "group flex min-h-[76px] flex-1 cursor-pointer items-center gap-3 rounded-xl border px-5 py-4 text-left transition-colors duration-200 border-zinc-800/70 bg-zinc-900/40 hover:border-zinc-700 hover:bg-zinc-900/60";
+---
+
+<section id="contact" class="py-20 px-6">
+  <div class="mx-auto max-w-3xl">
+    <h2
+      class="reveal mb-8 text-[26px] font-semibold tracking-[-0.01em] text-white"
+    >
+      {t("contactTitle")}
+    </h2>
+
+    <div class="reveal flex flex-col gap-3 sm:flex-row">
+      <a
+        href="https://t.me/sqrilizz"
+        target="_blank"
+        rel="noopener noreferrer"
+        class={cardClass}
+      >
+        <Icon
+          name="telegram"
+          size={18}
+          class="shrink-0 transition-colors duration-200 text-zinc-500 group-hover:text-white"
+        />
+        <div class="min-w-0">
+          <div
+            class="font-mono text-[11px] uppercase tracking-[0.12em] transition-colors text-zinc-500"
+          >
+            Telegram
+          </div>
+          <div class="truncate font-mono text-[13px] text-zinc-300">
+            @sqrilizz
+          </div>
+        </div>
+      </a>
+
+      <a href={`mailto:${CONTACT_EMAIL}`} class={cardClass}>
+        <Icon
+          name="mail"
+          size={18}
+          class="shrink-0 transition-colors duration-200 text-zinc-500 group-hover:text-white"
+        />
+        <div class="min-w-0">
+          <div
+            class="font-mono text-[11px] uppercase tracking-[0.12em] transition-colors text-zinc-500"
+          >
+            Email
+          </div>
+          <div class="truncate font-mono text-[13px] text-zinc-300">
+            {CONTACT_EMAIL}
+          </div>
+        </div>
+      </a>
+
+      <button
+        type="button"
+        data-copy-discord="sqrilizz"
+        data-copy-status-for="contact-copy"
+        data-copied={t("copied")}
+        data-failed={t("copyFailed")}
+        data-copy-default="Discord"
+        aria-label={t("copyDiscord")}
+        class={cardClass}
+      >
+        <Icon
+          name="discord"
+          size={18}
+          class="shrink-0 transition-colors duration-200 text-zinc-500 group-hover:text-white"
+        />
+        <div class="min-w-0">
+          <div
+            data-copy-label
+            class="font-mono text-[11px] uppercase tracking-[0.12em] transition-colors text-zinc-500"
+          >
+            Discord
+          </div>
+          <div class="truncate font-mono text-[13px] text-zinc-300">
+            sqrilizz
+          </div>
+        </div>
+      </button>
+    </div>
+
+    <span
+      data-copy-status-for="contact-copy"
+      class="sr-only"
+      aria-live="polite"></span>
+
+    <p
+      data-visitor-count
+      data-label={t("visitors")}
+      hidden
+      class="mt-10 text-sm text-zinc-500"
+    >
+    </p>
+  </div>
+</section>

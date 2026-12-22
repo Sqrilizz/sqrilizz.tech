@@ -1,0 +1,7 @@
+{
+  "extends": "astro/tsconfig.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false
+  }
+}

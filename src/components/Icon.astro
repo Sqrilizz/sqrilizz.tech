@@ -1,0 +1,39 @@
+---
+import { ICONS } from "../lib/icons.js";
+
+const { name, size = 14, class: className = "", style = undefined } = Astro.props;
+const icon = ICONS[name];
+if (!icon) throw new Error(`unknown icon: ${name}`);
+---
+
+{
+  icon.filled ? (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      width={size}
+      height={size}
+      class={className}
+      style={style}
+    >
+      <use href={`#icon-${name}`} />
+    </svg>
+  ) : (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      width={size}
+      height={size}
+      class={className}
+      style={style}
+    >
+      <use href={`#icon-${name}`} />
+    </svg>
+  )
+}

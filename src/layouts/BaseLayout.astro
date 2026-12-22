@@ -1,0 +1,311 @@
+---
+import "../styles/global.css";
+import { ICONS } from "../lib/icons.js";
+import { createTranslator } from "../lib/i18n.js";
+import { CONTACT_EMAIL } from "../config/contact.js";
+
+const {
+  lang = "en",
+  title,
+  description,
+  canonicalPath = "/",
+  noindex = false,
+  season = true,
+  icons = true,
+  alternatePaths = undefined,
+} = Astro.props;
+
+const paletteT = createTranslator(lang);
+const homePrefix = lang === "ru" ? "/ru/" : "/";
+const paletteSections = [
+  { label: paletteT("aboutTitle"), href: `${homePrefix}#about`, search: "about обо мне" },
+  { label: paletteT("projectsTitle"), href: `${homePrefix}#projects`, search: "projects проекты repos" },
+  { label: paletteT("setupTitle"), href: `${homePrefix}#setup`, search: "setup hardware software железо софт" },
+  { label: paletteT("guestbook"), href: `${homePrefix}#guestbook`, search: "guestbook stickers заметки стикеры доска" },
+  { label: paletteT("contactTitle"), href: `${homePrefix}#contact`, search: "contact связаться контакты" },
+  {
+    label: paletteT("certificatesTitle"),
+    href: lang === "ru" ? "/ru/certificates/" : "/certificates/",
+    search: "certificates сертификаты",
+  },
+];
+
+const site = "https://www.sqrilizz.tech";
+const canonical = `${site}${canonicalPath}`;
+const month = new Date().getMonth();
+const isHolidaySeason =
+  month === 11 || (month === 0 && new Date().getDate() <= 15);
+---
+
+<!doctype html>
+<html lang={lang} class={isHolidaySeason ? "season" : undefined} data-season={isHolidaySeason ? "on" : "off"}>
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content={isHolidaySeason ? "#0b1020" : "#09090b"} />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {
+      alternatePaths && (
+        <>
+          <link rel="alternate" hreflang="en" href={`${site}${alternatePaths.en}`} />
+          <link rel="alternate" hreflang="ru" href={`${site}${alternatePaths.ru}`} />
+          <link
+            rel="alternate"
+            hreflang="x-default"
+            href={`${site}${alternatePaths.en}`}
+          />
+        </>
+      )
+    }
+    {noindex && <meta name="robots" content="noindex" />}
+    <script type="application/ld+json" is:inline>
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Matvei",
+        "alternateName": "Sqrilizz",
+        "url": "https://www.sqrilizz.tech/",
+        "image": "https://www.sqrilizz.tech/og.jpg",
+        "jobTitle": "Developer",
+        "description": "Developer in Tallinn building low-level tools, network proxies, and utilities in Rust and Elixir.",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Tallinn",
+          "addressCountry": "EE"
+        },
+        "knowsAbout": ["Rust", "Elixir", "Linux", "Kotlin", "TypeScript"],
+        "sameAs": [
+          "https://github.com/Sqrilizz",
+          "https://t.me/sqrilizz",
+          "https://modrinth.com/user/Sqrilizz"
+        ]
+      }
+    </script>
+    <link
+      rel="preload"
+      href={lang === "ru"
+        ? "/fonts/open-sans-cyrillic.woff2"
+        : "/fonts/open-sans-latin.woff2"}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <title>{title}</title>
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sqrilizz" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === "ru" ? "ru_RU" : "en_US"} />
+    <meta
+      property="og:locale:alternate"
+      content={lang === "ru" ? "en_US" : "ru_RU"}
+    />
+    <meta property="og:image" content="https://www.sqrilizz.tech/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Matvei — developer in Tallinn, Rust and Elixir" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content="https://www.sqrilizz.tech/og.jpg" />
+    <meta name="twitter:image:alt" content="Matvei — developer in Tallinn, Rust and Elixir" />
+
+    <link rel="discord:component-embed" type="application/json" href="https://www.sqrilizz.tech/discord-embed.json" />
+    <script id="discord:component-embed" type="application/json" is:inline>
+      {
+        "component": {
+          "type": 17,
+          "accent_color": 8085161,
+          "components": [
+            {
+              "type": 9,
+              "components": [
+                {
+                  "type": 10,
+                  "content": "# **[Sqrilizz](https://www.sqrilizz.tech)**\n**Матвей** • dev from Tallinn\n*building mods, bots, tools & whatever seems fun.*\nlow-level stuff, systems & reverse engineering"
+                }
+              ],
+              "accessory": {
+                "type": 11,
+                "media": {
+                  "url": "https://www.sqrilizz.tech/arch.gif"
+                },
+                "description": "Arch Linux 3D Wireframe"
+              }
+            },
+            {
+              "type": 14,
+              "spacing": 1
+            },
+            {
+              "type": 1,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 5,
+                  "url": "https://github.com/Sqrilizz",
+                  "label": "GitHub"
+                },
+                {
+                  "type": 2,
+                  "style": 5,
+                  "url": "https://modrinth.com/user/Sqrilizz",
+                  "label": "Modrinth"
+                },
+                {
+                  "type": 2,
+                  "style": 5,
+                  "url": "https://t.me/sqrilizz",
+                  "label": "Telegram"
+                },
+                {
+                  "type": 2,
+                  "style": 5,
+                  "url": "mailto:sqrilizzy@pm.me",
+                  "label": "Email"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    </script>
+  </head>
+  <body>
+    {
+      icons && (
+        <svg width="0" height="0" class="absolute" aria-hidden="true">
+          <defs>
+            {Object.entries(ICONS).map(([name, icon]) => (
+              <symbol id={`icon-${name}`} viewBox="0 0 24 24" set:html={icon.body} />
+            ))}
+          </defs>
+        </svg>
+      )
+    }
+    <div
+      data-command-palette
+      hidden
+      role="presentation"
+      class="fixed inset-0 z-[80] flex items-start justify-center bg-black/70 p-4 backdrop-blur-sm"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={paletteT("commandPlaceholder")}
+        class="modal-in mt-[10vh] w-full max-w-lg overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 shadow-2xl"
+      >
+        <div class="flex items-center gap-2 border-b border-zinc-800 px-4">
+          <input
+            data-cmd-input
+            type="text"
+            placeholder={paletteT("commandPlaceholder")}
+            autocomplete="off"
+            spellcheck="false"
+            class="h-12 w-full bg-transparent font-mono text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
+          />
+          <button
+            type="button"
+            data-cmd-close
+            aria-label="Close"
+            class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-lg leading-none text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-white"
+          >
+            ×
+          </button>
+        </div>
+        <div class="max-h-[50vh] overflow-y-auto p-2">
+          {
+            paletteSections.map((item) => (
+              <a
+                data-cmd-item
+                href={item.href}
+                data-search={item.search}
+                class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm text-zinc-300 transition-colors hover:bg-zinc-800"
+              >
+                <span>{item.label}</span>
+                <span aria-hidden="true" class="text-zinc-600">→</span>
+              </a>
+            ))
+          }
+          {
+            alternatePaths && (
+              <a
+                data-cmd-item
+                href={lang === "ru" ? alternatePaths.en : alternatePaths.ru}
+                data-search="language русский english язык смена"
+                class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm text-zinc-300 transition-colors hover:bg-zinc-800"
+              >
+                <span>{lang === "ru" ? "English" : "Русский"}</span>
+                <span aria-hidden="true" class="text-zinc-600">→</span>
+              </a>
+            )
+          }
+          <button
+            type="button"
+            data-cmd-item
+            data-cmd-action="copy-discord"
+            data-cmd-value="sqrilizz"
+            data-cmd-copied={paletteT("copied")}
+            data-cmd-failed={paletteT("copyFailed")}
+            data-search="copy discord username копировать дискорд"
+            class="flex w-full cursor-pointer items-center rounded-lg px-3 py-2.5 text-left text-sm text-zinc-300 transition-colors hover:bg-zinc-800"
+          >
+            <span data-cmd-label>{paletteT("copyDiscord")}</span>
+          </button>
+          <button
+            type="button"
+            data-cmd-item
+            data-cmd-action="copy-email"
+            data-cmd-value={CONTACT_EMAIL}
+            data-cmd-copied={paletteT("copied")}
+            data-cmd-failed={paletteT("copyFailed")}
+            data-search="copy email почта скопировать"
+            class="flex w-full cursor-pointer items-center rounded-lg px-3 py-2.5 text-left text-sm text-zinc-300 transition-colors hover:bg-zinc-800"
+          >
+            <span data-cmd-label>{CONTACT_EMAIL}</span>
+          </button>
+          {
+            season && (
+              <button
+                type="button"
+                data-cmd-item
+                data-cmd-action="toggle-season"
+                data-search="winter season theme снег зима тема"
+                class="flex w-full cursor-pointer items-center rounded-lg px-3 py-2.5 text-left text-sm text-zinc-300 transition-colors hover:bg-zinc-800"
+              >
+                <span data-cmd-label>{paletteT("commandSeason")}</span>
+              </button>
+            )
+          }
+        </div>
+        <p
+          class="border-t border-zinc-800 px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-zinc-600"
+        >
+          {paletteT("commandHint")}
+        </p>
+      </div>
+    </div>
+
+    <slot />
+    {
+      season && (
+        <script>
+          import "../lib/season.js";
+          import "../lib/reveal.js";
+        </script>
+      )
+    }
+    <script>
+      import "../lib/command-palette.js";
+      import "../lib/analytics.js";
+    </script>
+  </body>
+</html>

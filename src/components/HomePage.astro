@@ -1,0 +1,73 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import HeroSection from "./HeroSection.astro";
+import AboutSection from "./AboutSection.astro";
+import ProjectsSection from "./ProjectsSection.astro";
+import SetupSection from "./SetupSection.astro";
+import GuestbookSection from "./GuestbookSection.astro";
+import ContactSection from "./ContactSection.astro";
+import Footer from "./Footer.astro";
+import { createTranslator } from "../lib/i18n.js";
+import { fetchAllProjects } from "../data/projects.js";
+import {
+  fetchContributionGraph,
+  fetchRecentCommits,
+} from "../data/github.js";
+
+const { lang } = Astro.props;
+const t = createTranslator(lang);
+
+const now = new Date();
+const isHolidaySeason =
+  now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 15);
+
+const [projects, commits, graph] = await Promise.all([
+  fetchAllProjects(),
+  fetchRecentCommits(),
+  fetchContributionGraph(),
+]);
+---
+
+<BaseLayout
+  lang={lang}
+  title={t("metaTitle")}
+  description={t("metaDescription")}
+  canonicalPath={lang === "ru" ? "/ru/" : "/"}
+  alternatePaths={{ en: "/", ru: "/ru/" }}
+>
+  <div
+    data-season-root
+    class:list={[
+      "relative min-h-screen bg-zinc-950",
+      isHolidaySeason ? "season" : undefined,
+    ]}
+  >
+    <a href="#main-content" class="skip-link">{t("skipToContent")}</a>
+
+    <main
+      id="main-content"
+      tabindex={-1}
+      class="relative z-10 outline-none"
+    >
+      <HeroSection lang={lang} t={t} graph={graph} commits={commits} />
+      <AboutSection lang={lang} t={t} />
+      <ProjectsSection
+        lang={lang}
+        t={t}
+        projects={projects}
+        commits={commits}
+      />
+      <SetupSection t={t} />
+      <GuestbookSection lang={lang} t={t} />
+      <ContactSection t={t} />
+    </main>
+
+    <div class="relative z-10">
+      <Footer lang={lang} t={t} enPath="/" ruPath="/ru/" />
+    </div>
+  </div>
+
+  <script>
+    import "../lib/livebits.js";
+  </script>
+</BaseLayout>

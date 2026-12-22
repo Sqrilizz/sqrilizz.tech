@@ -1,0 +1,108 @@
+---
+import { timeAgo } from "../data/github.js";
+
+const { lang, t, graph, commits } = Astro.props;
+const { weeks, total, thisWeek, topRepo } = graph;
+
+function cellClass(count) {
+  if (count === 0) return "bg-zinc-800/60";
+  if (count <= 2) return "bg-emerald-900/60";
+  if (count <= 5) return "bg-emerald-700/70";
+  if (count <= 10) return "bg-emerald-500/70";
+  return "bg-emerald-400/80";
+}
+
+---
+
+<div
+  class="mt-2 w-full"
+  data-github-graph
+  data-lang={lang}
+  data-label-one={t("contribution", { count: 1 })}
+  data-label-few={t("contribution", { count: 3 })}
+  data-label-many={t("contribution", { count: 5 })}
+  data-label-other={t("contribution", { count: 2 })}
+>
+  <div class="flex items-center gap-4 mb-2 text-[11px] flex-wrap">
+    <span class="text-zinc-500">
+      <span class="text-white font-medium">{total.toLocaleString(lang)}</span>{" "}
+      {t("contribution", { count: total })}
+    </span>
+    <span class="text-zinc-500">
+      <span class="text-emerald-400 font-medium">{thisWeek}</span>{" "}
+      {t("contribution", { count: thisWeek })} {t("thisWeek")}
+    </span>
+    {
+      topRepo && (
+        <a
+          href={topRepo.html_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-zinc-500 hover:text-zinc-300 transition-colors"
+        >
+          {t("topRepo")}:{" "}
+          <span class="text-emerald-400 font-medium">{topRepo.name}</span>{" "}
+          ★{topRepo.stargazers_count}
+        </a>
+      )
+    }
+  </div>
+
+  <div class="flex flex-col sm:flex-row gap-4 items-start">
+    <div
+      data-graph-grid
+      class="flex gap-[3px] flex-shrink-0 overflow-x-auto max-w-full pb-1"
+    >
+      {
+        weeks.map((week, col) => (
+          <div class="flex flex-col gap-[3px]">
+            {week.map((cell, row) => (
+              <div
+                data-snake-cell
+                data-col={col}
+                data-row={row}
+                data-tip-count={cell.date ? cell.count : undefined}
+                data-tip-date={cell.date || undefined}
+                class={`h-[14px] w-[14px] rounded-[2px] transition-colors duration-150 ${cell.date ? "cursor-pointer" : ""} ${cellClass(cell.count)}`}
+              />
+            ))}
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="space-y-1.5 min-w-0 flex-1 pt-0.5 w-full">
+      {
+        commits.slice(0, 4).map((commit) => (
+          <div class="flex items-center gap-2 text-[11px]">
+            <span class="text-zinc-600 w-3 text-center flex-shrink-0">⬆</span>
+            <span class="text-zinc-300 truncate max-w-[200px] sm:max-w-[240px]">
+              {commit.message}
+            </span>
+            <a
+              href={commit.url || `https://github.com/Sqrilizz/${commit.repo}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-zinc-500 hover:text-emerald-400 transition-colors flex-shrink-0"
+            >
+              · {commit.repo}
+            </a>
+            <span class="text-zinc-600 ml-auto flex-shrink-0">
+              {timeAgo(commit.date, lang)}
+            </span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <div
+    data-graph-tooltip
+    class="hidden fixed z-50 px-3 py-1.5 rounded-md bg-zinc-900 border border-zinc-700/50 text-xs shadow-xl pointer-events-none whitespace-nowrap"
+  >
+  </div>
+</div>
+
+<script>
+  import "../lib/github-graph.js";
+</script>

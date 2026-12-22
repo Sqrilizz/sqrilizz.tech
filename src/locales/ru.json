@@ -154,5 +154,16 @@
   "notFoundLost_one": "{{count}} человек заблудился здесь",
   "notFoundLost_few": "{{count}} человека заблудились здесь",
   "notFoundLost_many": "{{count}} человек заблудились здесь",
-  "notFoundCounting": "считаем посетителей…"
+  "notFoundCounting": "считаем посетителей…",
+  "commandPlaceholder": "Перейти…",
+  "commandOpen": "перейти",
+  "commandHint": "навигация · открыть · esc",
+  "guestbookSearch": "поиск по стикерам…",
+  "guestbookNoMatch": "по поиску ничего не нашлось",
+  "builtAt": "собрано",
+  "commandSeason": "зимняя тема вкл/выкл",
+  "projectsFound_one": "{{count}} проект",
+  "projectsFound_few": "{{count}} проекта",
+  "projectsFound_many": "{{count}} проектов",
+  "projectsFound_other": "{{count}} проекта"
 }
