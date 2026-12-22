@@ -87,10 +87,10 @@ const LEGACY_KEYS = {
   positions: "stickynotes_positions",
 };
 
-const NOTE_WIDTH_PERCENT = 32;
+const NOTE_WIDTH_PERCENT = 24;
 const NOTE_CHROME_HEIGHT_PERCENT = 15;
 const NOTE_LINE_HEIGHT_PERCENT = 3;
-const NOTE_CHARS_PER_LINE = 26;
+const NOTE_CHARS_PER_LINE = 28;
 const POSITION_MIN_X = 4;
 const POSITION_MAX_X = 68;
 const POSITION_MIN_Y = 4;
@@ -197,14 +197,14 @@ export function clamp(value, min, max) {
 
 export function getFallbackPosition(index, id) {
   const seed = Math.abs(Number(id) || index + 1);
-  const column = index % 3;
-  const row = Math.floor(index / 3);
+  const column = index % 4;
+  const row = Math.floor(index / 4);
   const jitterX = (seed % 9) - 4;
   const jitterY = (Math.floor(seed / 4) % 7) - 3;
 
   return {
-    x: clamp(6 + column * 24 + jitterX, 3, 68),
-    y: clamp(8 + (row % 3) * 24 + jitterY, 4, 64),
+    x: clamp(5 + column * 23 + jitterX, 3, 72),
+    y: clamp(8 + (row % 4) * 20 + jitterY, 4, 76),
     rotation: (seed % 11) - 5,
   };
 }

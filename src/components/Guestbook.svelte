@@ -49,7 +49,6 @@
   let toasts = $state([]);
   let burst = $state(null);
   let burstParticles = $state([]);
-  let expanded = $state(false);
   let isDesktop = $state(false);
   let isSeason = $state(false);
   let draggingId = $state(null);
@@ -489,7 +488,6 @@
     const mediaQuery = window.matchMedia("(min-width: 768px)");
     const syncDesktop = () => {
       isDesktop = mediaQuery.matches;
-      if (!mediaQuery.matches) expanded = false;
     };
     syncDesktop();
     mediaQuery.addEventListener?.("change", syncDesktop);
@@ -530,9 +528,7 @@
 </script>
 
 <section id="guestbook" class="px-6 py-20">
-  <div
-    class="mx-auto space-y-4 {expanded && isDesktop ? 'max-w-5xl' : 'max-w-3xl'}"
-  >
+  <div class="mx-auto max-w-5xl space-y-4">
     <div class="mb-5 flex items-center justify-between gap-3">
       <div class="min-w-0">
         <div class="flex items-center gap-2">
@@ -553,32 +549,6 @@
       </div>
 
       <div class="flex shrink-0 items-center gap-2">
-        {#if isDesktop && notes.length > 0}
-          <button
-            type="button"
-            onclick={() => (expanded = !expanded)}
-            aria-expanded={expanded}
-            aria-controls="guestbook-board"
-            aria-label={expanded
-              ? strings.guestbookCollapse
-              : strings.guestbookExpand}
-            title={expanded
-              ? strings.guestbookCollapse
-              : strings.guestbookExpand}
-            class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/50 px-3 text-xs text-zinc-400 transition-colors hover:border-zinc-700 hover:text-white"
-          >
-            {@html iconSvg(
-              expanded ? "minimize-2" : "maximize-2",
-              13,
-            )}
-            <span class="hidden sm:inline"
-              >{expanded
-                ? strings.guestbookCollapse
-                : strings.guestbookExpand}</span
-            >
-          </button>
-        {/if}
-
         <button
           type="button"
           onclick={() => openComposer(null)}
@@ -607,7 +577,7 @@
       bind:this={boardElement}
       aria-busy={loading}
       class="{BOARD_CLASS} border-zinc-800/80 {isDesktop
-        ? `select-none ${notes.length === 0 ? 'h-[340px]' : expanded ? 'h-[min(82vh,900px)]' : 'h-[clamp(520px,64vh,700px)]'}`
+        ? `select-none ${notes.length === 0 ? 'h-[340px]' : 'h-[clamp(560px,72vh,780px)]'}`
         : 'flex flex-col gap-3 p-3 sm:p-4'}"
     >
       {#if loading}
@@ -672,10 +642,10 @@
           {@const canDrag = isDesktop && isMine}
           <article
             style="{isDesktop
-              ? `position:absolute;left:${note.x}%;top:${note.y}%;rotate:${note.rotation}deg;z-index:${draggingId === note.id ? 70 : visibleNotes.length - index}`
+              ? `position:absolute;width:23%;left:${note.x}%;top:${note.y}%;rotate:${note.rotation}deg;z-index:${draggingId === note.id ? 70 : visibleNotes.length - index}`
               : 'rotate:0deg'}"
             class="note-pop note-card group/note {isDesktop
-              ? 'w-52'
+              ? ''
               : 'w-full'} rounded-md border p-3.5 shadow-[0_8px_20px_rgba(0,0,0,0.35)] transition-shadow select-none sm:p-4 {theme.bg} {theme.border} {theme.text} {canDrag
               ? 'cursor-grab active:cursor-grabbing hover:shadow-[0_12px_28px_rgba(0,0,0,0.5)]'
               : 'cursor-default'} {canDrag ? 'note-draggable' : ''} {draggingId ===
