@@ -1,5 +1,7 @@
 import { fetchLatestCommits } from "../src/data/github.js";
 
+export const config = { runtime: "edge" };
+
 const respond = (body, status = 200) =>
   new Response(JSON.stringify(body), {
     status,

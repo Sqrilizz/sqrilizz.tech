@@ -85,9 +85,19 @@ function getMostActiveRepository(commits) {
 }
 
 function updateNowBuilding(commits) {
-  const activeRepository = getMostActiveRepository(commits);
+  const cards = document.querySelectorAll("[data-project-repository]");
+  const displayedRepositories = new Set(
+    [...cards]
+      .map((card) => card.dataset.projectRepository?.toLowerCase())
+      .filter(Boolean),
+  );
+  const activeRepository = getMostActiveRepository(
+    commits.filter((commit) =>
+      displayedRepositories.has(commit.repoFullName.toLowerCase()),
+    ),
+  );
 
-  document.querySelectorAll("[data-project-repository]").forEach((card) => {
+  cards.forEach((card) => {
     const isActive =
       card.dataset.projectRepository?.toLowerCase() === activeRepository;
     const isCarouselCard = card.dataset.projectVariant === "card";
@@ -139,6 +149,8 @@ async function refreshCommits() {
     }
 
     const commits = payload.filter(validCommit);
+    if (commits.length === 0) return;
+
     const feed = container.querySelector("[data-commit-feed]");
     if (feed) {
       feed.replaceChildren(
