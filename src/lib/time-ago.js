@@ -11,7 +11,7 @@ export function timeAgo(dateString, locale) {
   const minutes = Math.floor(diff / 60000);
   const formatter = new Intl.RelativeTimeFormat(locale, {
     numeric: "auto",
-    style: "narrow",
+    style: "short",
   });
 
   if (minutes < 1) return formatter.format(0, "second");
