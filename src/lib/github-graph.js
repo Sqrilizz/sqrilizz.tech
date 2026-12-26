@@ -1,3 +1,5 @@
+import { timeAgo } from "./time-ago.js";
+
 const SNAKE_INTERVAL_MS = 120;
 const SNAKE_RESTART_MS = 2000;
 const TAIL_LENGTH = 6;
@@ -7,21 +9,6 @@ const TOOLTIP_ARROW_EDGE = 14;
 const COMMIT_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 
 const container = document.querySelector("[data-github-graph]");
-
-function timeAgo(dateString, locale) {
-  const diff = Date.now() - new Date(dateString).getTime();
-  const minutes = Math.floor(diff / 60000);
-  const formatter = new Intl.RelativeTimeFormat(locale, {
-    numeric: "auto",
-    style: "narrow",
-  });
-
-  if (minutes < 1) return formatter.format(0, "second");
-  if (minutes < 60) return formatter.format(-minutes, "minute");
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return formatter.format(-hours, "hour");
-  return formatter.format(-Math.floor(hours / 24), "day");
-}
 
 function createCommitRow(commit, locale) {
   const row = document.createElement("div");

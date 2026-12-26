@@ -144,17 +144,4 @@ export function getMostActiveRepository(commits) {
   );
 }
 
-export function timeAgo(dateStr, locale) {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const minutes = Math.floor(diff / 60000);
-  const formatter = new Intl.RelativeTimeFormat(locale, {
-    numeric: "auto",
-    style: "narrow",
-  });
-
-  if (minutes < 1) return formatter.format(0, "second");
-  if (minutes < 60) return formatter.format(-minutes, "minute");
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return formatter.format(-hours, "hour");
-  return formatter.format(-Math.floor(hours / 24), "day");
-}
+export { timeAgo } from "../lib/time-ago.js";
