@@ -71,10 +71,16 @@ function cellClass(count) {
       }
     </div>
 
-    <div class="space-y-1.5 min-w-0 flex-1 pt-0.5 w-full">
+    <div
+      data-commit-feed
+      class="space-y-1.5 min-w-0 flex-1 pt-0.5 w-full"
+    >
       {
         commits.slice(0, 4).map((commit) => (
-          <div class="flex items-center gap-2 text-[11px]">
+          <div
+            data-commit-item
+            class="flex items-center gap-2 text-[11px]"
+          >
             <span class="text-zinc-600 w-3 text-center flex-shrink-0">⬆</span>
             <span class="text-zinc-300 truncate max-w-[200px] sm:max-w-[240px]">
               {commit.message}

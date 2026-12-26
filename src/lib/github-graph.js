@@ -4,8 +4,166 @@ const TAIL_LENGTH = 6;
 const TOOLTIP_GAP = 10;
 const TOOLTIP_EDGE_GAP = 8;
 const TOOLTIP_ARROW_EDGE = 14;
+const COMMIT_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 
 const container = document.querySelector("[data-github-graph]");
+
+function timeAgo(dateString, locale) {
+  const diff = Date.now() - new Date(dateString).getTime();
+  const minutes = Math.floor(diff / 60000);
+  const formatter = new Intl.RelativeTimeFormat(locale, {
+    numeric: "auto",
+    style: "narrow",
+  });
+
+  if (minutes < 1) return formatter.format(0, "second");
+  if (minutes < 60) return formatter.format(-minutes, "minute");
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return formatter.format(-hours, "hour");
+  return formatter.format(-Math.floor(hours / 24), "day");
+}
+
+function createCommitRow(commit, locale) {
+  const row = document.createElement("div");
+  row.className = "flex items-center gap-2 text-[11px]";
+  row.dataset.commitItem = "";
+
+  const icon = document.createElement("span");
+  icon.className = "text-zinc-600 w-3 text-center flex-shrink-0";
+  icon.textContent = "⬆";
+
+  const message = document.createElement("span");
+  message.className = "text-zinc-300 truncate max-w-[200px] sm:max-w-[240px]";
+  message.textContent = commit.message;
+
+  const repoLink = document.createElement("a");
+  repoLink.href = commit.url;
+  repoLink.target = "_blank";
+  repoLink.rel = "noopener noreferrer";
+  repoLink.className =
+    "text-zinc-500 hover:text-emerald-400 transition-colors flex-shrink-0";
+  repoLink.textContent = `· ${commit.repo}`;
+
+  const date = document.createElement("span");
+  date.className = "text-zinc-600 ml-auto flex-shrink-0";
+  date.textContent = timeAgo(commit.date, locale);
+
+  row.append(icon, message, repoLink, date);
+  return row;
+}
+
+function getMostActiveRepository(commits) {
+  const repositories = new Map();
+
+  commits.forEach((commit) => {
+    const timestamp = Date.parse(commit.date);
+    if (!commit.repoFullName || !Number.isFinite(timestamp)) return;
+
+    const repository = repositories.get(commit.repoFullName);
+    if (repository) {
+      repository.count += 1;
+      repository.latestTimestamp = Math.max(
+        repository.latestTimestamp,
+        timestamp,
+      );
+      return;
+    }
+
+    repositories.set(commit.repoFullName, {
+      count: 1,
+      latestTimestamp: timestamp,
+    });
+  });
+
+  return (
+    [...repositories.entries()].sort(
+      ([, first], [, second]) =>
+        second.count - first.count ||
+        second.latestTimestamp - first.latestTimestamp,
+    )[0]?.[0]?.toLowerCase() || null
+  );
+}
+
+function updateNowBuilding(commits) {
+  const cards = document.querySelectorAll("[data-project-repository]");
+  const displayedRepositories = new Set(
+    [...cards]
+      .map((card) => card.dataset.projectRepository?.toLowerCase())
+      .filter(Boolean),
+  );
+  const activeRepository = getMostActiveRepository(
+    commits.filter((commit) =>
+      displayedRepositories.has(commit.repoFullName.toLowerCase()),
+    ),
+  );
+
+  cards.forEach((card) => {
+    const isActive =
+      card.dataset.projectRepository?.toLowerCase() === activeRepository;
+    const isCarouselCard = card.dataset.projectVariant === "card";
+    const idleClasses = isCarouselCard
+      ? ["border-zinc-800/70", "bg-zinc-900/40"]
+      : ["border-zinc-800/60", "bg-zinc-900/30"];
+
+    card.classList.toggle("border-emerald-500/60", isActive);
+    card.classList.toggle("bg-emerald-950/20", isActive);
+    idleClasses.forEach((className) =>
+      card.classList.toggle(className, !isActive),
+    );
+    card
+      .querySelector("[data-now-building-badge]")
+      ?.classList.toggle("hidden", !isActive);
+  });
+}
+
+function validCommit(commit) {
+  if (
+    typeof commit?.message !== "string" ||
+    typeof commit?.repo !== "string" ||
+    typeof commit?.repoFullName !== "string" ||
+    typeof commit?.date !== "string" ||
+    !/^[\w.-]+\/[\w.-]+$/.test(commit.repoFullName) ||
+    !Number.isFinite(Date.parse(commit.date))
+  ) {
+    return false;
+  }
+
+  try {
+    const url = new URL(commit.url);
+    return url.protocol === "https:" && url.hostname === "github.com";
+  } catch {
+    return false;
+  }
+}
+
+async function refreshCommits() {
+  try {
+    const response = await fetch("/api/github-commits", {
+      headers: { Accept: "application/json" },
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+    const payload = await response.json();
+    if (!Array.isArray(payload)) {
+      throw new Error("Invalid recent commits response");
+    }
+
+    const commits = payload.filter(validCommit);
+    if (commits.length === 0) return;
+
+    const feed = container.querySelector("[data-commit-feed]");
+    if (feed) {
+      feed.replaceChildren(
+        ...commits
+          .slice(0, 4)
+          .map((commit) => createCommitRow(commit, container.dataset.lang)),
+      );
+    }
+    updateNowBuilding(commits);
+  } catch (error) {
+    console.warn(`[github] recent commits refresh failed: ${error.message}`);
+  }
+}
 
 function contributionLabel(graphElement, count) {
   const lang = graphElement.dataset.lang || "en";
@@ -269,4 +427,8 @@ function initGraph(graphElement) {
 
 if (container) {
   initGraph(container);
+  void refreshCommits();
+  window.setInterval(() => {
+    if (!document.hidden) void refreshCommits();
+  }, COMMIT_REFRESH_INTERVAL_MS);
 }

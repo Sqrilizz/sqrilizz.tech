@@ -5,12 +5,14 @@ import guestbookHandler from "./api/guestbook.js";
 import visitorHandler from "./api/visitor.js";
 import notFoundHandler from "./api/not-found.js";
 import githubProjectsHandler from "./api/github-projects.js";
+import githubCommitsHandler from "./api/github-commits.js";
 
 const LOCAL_API_HANDLERS = {
   "/api/guestbook": guestbookHandler,
   "/api/visitor": visitorHandler,
   "/api/not-found": notFoundHandler,
   "/api/github-projects": githubProjectsHandler,
+  "/api/github-commits": githubCommitsHandler,
 };
 
 function localApiPlugin() {

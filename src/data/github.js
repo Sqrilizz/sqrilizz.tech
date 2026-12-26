@@ -18,33 +18,35 @@ async function fetchJson(url, options = {}) {
   return response.json();
 }
 
+export async function fetchLatestCommits() {
+  const data = await fetchJson(
+    `https://api.github.com/search/commits?q=${encodeURIComponent(`author:${USERNAME}`)}&sort=committer-date&order=desc&per_page=10`,
+    { headers: githubHeaders() },
+  );
+
+  return (Array.isArray(data.items) ? data.items : [])
+    .filter(
+      (commit) =>
+        commit.author?.login?.toLowerCase() === USERNAME.toLowerCase() &&
+        commit.repository?.full_name &&
+        commit.repository?.html_url,
+    )
+    .map((commit) => ({
+      repo: commit.repository.name,
+      repoFullName: commit.repository.full_name,
+      repoUrl: commit.repository.html_url,
+      message: (commit.commit?.message || "").split("\n")[0],
+      date: commit.commit?.committer?.date || commit.commit?.author?.date,
+      url: commit.html_url,
+    }))
+    .filter((commit) => commit.message && commit.date)
+    .sort((first, second) => new Date(second.date) - new Date(first.date))
+    .slice(0, 10);
+}
+
 export async function fetchRecentCommits() {
   try {
-    const data = await fetchJson(
-      `https://api.github.com/search/commits?q=${encodeURIComponent(`author:${USERNAME}`)}&sort=committer-date&order=desc&per_page=10`,
-      { headers: githubHeaders() },
-    );
-
-    return (Array.isArray(data.items) ? data.items : [])
-      .filter(
-        (commit) =>
-          commit.author?.login?.toLowerCase() ===
-            USERNAME.toLowerCase() &&
-          commit.repository?.full_name &&
-          commit.repository?.html_url,
-      )
-      .map((commit) => ({
-        repo: commit.repository.name,
-        repoFullName: commit.repository.full_name,
-        repoUrl: commit.repository.html_url,
-        message: (commit.commit?.message || "").split("\n")[0],
-        date:
-          commit.commit?.committer?.date || commit.commit?.author?.date,
-        url: commit.html_url,
-      }))
-      .filter((commit) => commit.message && commit.date)
-      .sort((first, second) => new Date(second.date) - new Date(first.date))
-      .slice(0, 10);
+    return await fetchLatestCommits();
   } catch (error) {
     console.warn(`[build] recent commits fetch failed: ${error.message}`);
     return [];
