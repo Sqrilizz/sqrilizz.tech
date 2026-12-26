@@ -127,7 +127,11 @@ Build-time data needs `GITHUB_TOKEN` in the Vercel project env (Production
 build) to avoid unauthenticated GitHub rate limits; without it the build
 logs a warning and falls back to the static project snapshot.
 
-Because project/download numbers are baked in at build time, trigger a
-daily rebuild: create a Vercel Deploy Hook, store its URL as the GitHub
-secret `VERCEL_DEPLOY_HOOK`, and `.github/workflows/daily-rebuild.yml`
-POSTs it every day at 03:23 UTC (after the 03:00 guestbook backup).
+Recent commits are fetched from GitHub by `/api/github-commits` when the page
+loads and refreshed every five minutes, so the commit feed and "now building"
+indicator stay current without a rebuild. Project metadata, download counts,
+and the contribution graph are still baked in at build time, so the daily
+rebuild keeps those values fresh: create a Vercel Deploy Hook, store its URL
+as the GitHub secret `VERCEL_DEPLOY_HOOK`, and
+`.github/workflows/daily-rebuild.yml` POSTs it every day at 03:23 UTC (after
+the 03:00 guestbook backup).

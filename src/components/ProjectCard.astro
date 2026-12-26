@@ -111,6 +111,12 @@ const searchText = [
       href={project.url}
       target="_blank"
       rel="noopener noreferrer"
+      data-project-repository={
+        project.source === "github"
+          ? `${project.owner}/${project.title}`
+          : undefined
+      }
+      data-project-variant="card"
       aria-hidden={decorative || undefined}
       tabindex={decorative ? -1 : undefined}
       class:list={[
@@ -136,11 +142,15 @@ const searchText = [
             <h3 class="truncate text-sm font-medium text-zinc-100 transition-colors group-hover:text-white">
               {project.title}
             </h3>
-            {project.isNowBuilding && (
-              <span class="flex-shrink-0 rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wide text-emerald-300">
-                {t("nowBuilding")}
-              </span>
-            )}
+            <span
+              data-now-building-badge
+              class:list={[
+                "flex-shrink-0 rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wide text-emerald-300",
+                !project.isNowBuilding && "hidden",
+              ]}
+            >
+              {t("nowBuilding")}
+            </span>
           </div>
           {project.language && (
             <span class="flex items-center gap-1.5 text-[11px] text-zinc-400 font-mono">
@@ -208,6 +218,12 @@ const searchText = [
       data-stars={project.stars || 0}
       data-updated={project.updatedAt || ""}
       data-name={project.title}
+      data-project-repository={
+        project.source === "github"
+          ? `${project.owner}/${project.title}`
+          : undefined
+      }
+      data-project-variant="list"
       class:list={[
         "group block rounded-xl border p-4 transition duration-200 hover:-translate-y-0.5 hover:border-zinc-700/80 hover:bg-zinc-900/50",
         project.isNowBuilding
@@ -232,11 +248,15 @@ const searchText = [
               <h3 class="truncate text-sm font-medium text-zinc-100 transition-colors group-hover:text-white">
                 {project.title}
               </h3>
-              {project.isNowBuilding && (
-                <span class="flex-shrink-0 rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wide text-emerald-300">
-                  {t("nowBuilding")}
-                </span>
-              )}
+              <span
+                data-now-building-badge
+                class:list={[
+                  "flex-shrink-0 rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wide text-emerald-300",
+                  !project.isNowBuilding && "hidden",
+                ]}
+              >
+                {t("nowBuilding")}
+              </span>
             </div>
             {project.language && (
               <span class="flex items-center gap-1.5 text-[11px] text-zinc-400 font-mono">
