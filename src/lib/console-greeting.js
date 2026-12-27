@@ -59,8 +59,8 @@ export function printConsoleGreeting() {
   printImage(`${window.location.origin}/console.jpg`, 260).then(() => {
     console.log(
       "%c sqrilizz %c developer in tallinn · github.com/Sqrilizz ",
-      "background:#10b981;color:#090c0b;font-weight:700;padding:3px 7px;border-radius:4px 0 0 4px",
-      "background:#151b1a;color:#9ba7a4;padding:3px 7px;border-radius:0 4px 4px 0",
+      "background:#10b981;color:#09090b;font-weight:700;padding:3px 7px;border-radius:4px 0 0 4px",
+      "background:#18181b;color:#a1a1aa;padding:3px 7px;border-radius:0 4px 4px 0",
     );
   });
 }

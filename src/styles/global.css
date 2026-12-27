@@ -25,10 +25,10 @@ section[id] {
 
 body {
   font-family: var(--font-body);
-  background: #090c0b;
-  color: #dde3e2;
+  background: #09090b;
+  color: #e4e4e7;
   scrollbar-width: thin;
-  scrollbar-color: rgba(109, 122, 119, 0.35) transparent;
+  scrollbar-color: rgba(113, 113, 122, 0.3) transparent;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -72,7 +72,7 @@ h3, nav, button {
   border-radius: 0.5rem;
   background: #fff;
   padding: 0.625rem 0.875rem;
-  color: #151b1a;
+  color: #18181b;
   font-size: 0.875rem;
   font-weight: 600;
 }
@@ -86,7 +86,7 @@ h3, nav, button {
 }
 
 :focus-visible {
-  outline: 2px solid #c8d1cf;
+  outline: 2px solid #d4d4d8;
   outline-offset: 3px;
 }
 
@@ -116,7 +116,7 @@ body::-webkit-scrollbar-thumb {
 }
 
 body::-webkit-scrollbar-thumb:hover {
-  background: rgba(155, 167, 164, 0.5);
+  background: rgba(161, 161, 170, 0.5);
 }
 
 @keyframes marquee-left {
@@ -299,7 +299,7 @@ html.reveal-io .reveal.in {
   bottom: -5px;
   width: 10px;
   height: 10px;
-  background: #151b1a;
+  background: #18181b;
   border-right: 1px solid rgba(255, 255, 255, 0.08);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   transform: rotate(45deg);
@@ -312,6 +312,6 @@ html.reveal-io .reveal.in {
 }
 
 .cmd-active {
-  background-color: #252d2b;
-  color: #f7faf9;
+  background-color: #27272a;
+  color: #fafafa;
 }

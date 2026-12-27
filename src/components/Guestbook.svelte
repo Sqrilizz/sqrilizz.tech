@@ -25,7 +25,7 @@
 
   const MAX_LENGTH = 160;
   const BOARD_CLASS =
-    "relative w-full overflow-hidden rounded-2xl border bg-zinc-950/70 [background-image:radial-gradient(#252d2b_1.2px,transparent_1.2px)] [background-size:22px_22px]";
+    "relative w-full overflow-hidden rounded-2xl border bg-zinc-950/70 [background-image:radial-gradient(#27272a_1.2px,transparent_1.2px)] [background-size:22px_22px]";
   const CONFETTI_COLORS = [
     "#fbbf24",
     "#34d399",

@@ -81,10 +81,9 @@ plain link; no i18n JS ships. `localStorage` keys used by the React version
   their language.
 - Open Sans (body) and Lora (display headings) are self-hosted from
   `public/fonts/` (latin + cyrillic subsets, no Google Fonts requests).
-  The `zinc` palette is overridden in `tailwind.config.cjs` with a slight
-  teal-green tint instead of stock Tailwind grays, and labels/buttons use
-  the text typeface while monospace stays on numbers, dates and code-ish
-  bits. `npm run verify` enforces a bundle budget (`scripts/check-bundle.mjs`).
+  Labels and buttons use the text typeface while monospace stays on
+  numbers, dates and code-ish bits. `npm run verify` enforces a bundle
+  budget (`scripts/check-bundle.mjs`).
 
 ## Setup
 

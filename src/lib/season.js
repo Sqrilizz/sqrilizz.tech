@@ -320,7 +320,7 @@ function applySeason() {
     .querySelectorAll("[data-season-root]")
     .forEach((element) => element.classList.toggle("season", seasonOn));
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", seasonOn ? "#0b1020" : "#090c0b");
+  if (meta) meta.setAttribute("content", seasonOn ? "#0b1020" : "#09090b");
 
   if (seasonOn && !stopSnow) stopSnow = startSnowfall();
   if (!seasonOn && stopSnow) {
