@@ -5,7 +5,6 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node scripts/fetch-play-build.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "verify": "npm run build && npm run check:bundle",

@@ -45,4 +45,4 @@ Disallow: /skynet/
 Disallow: /teleport/
 
 # Sitemap
-Sitemap: https://www.sqrilizz.tech/sitemap.xml
+Sitemap: https://www.sqrilizz.tech/sitemap-index.xml

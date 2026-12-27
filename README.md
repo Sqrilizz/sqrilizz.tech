@@ -1,8 +1,7 @@
-# Sqrilizz Portfolio (Astro + Svelte 5 migration copy)
+# Sqrilizz Portfolio
 
-Personal portfolio for Matvei (Sqrilizz). This copy is the Astro/Svelte 5
-migration of the original React app; the original lives next to it in
-`../Skoleroz` and is untouched. Compare the two before replacing anything.
+Personal portfolio for Matvei (Sqrilizz) — static Astro + Svelte 5 site
+migrated from the React version (preserved on the `react-final` branch).
 
 ## Stack
 
@@ -11,8 +10,7 @@ migration of the original React app; the original lives next to it in
 - No React, framer-motion, react-i18next, lucide-react or react-icons.
   Icons are one generated SVG sprite (`src/lib/icons.js`, built from the
   old simple-icons/lucide path data) rendered with `<use>`.
-- Vercel Functions in `api/` are unchanged, as are `public/`, `scripts/`
-  and the `/play/` Godot landing.
+- Vercel Functions in `api/` and the maintenance scripts in `scripts/`.
 
 ## JS budget
 
@@ -106,8 +104,8 @@ src/
   locales/      en.json / ru.json (unchanged)
   config/       contact email, certificates (unchanged)
   styles/       global.css (old index.css + reveal/roles/confetti keyframes)
-api/            Vercel Functions (unchanged)
-public/play/    Godot landing + game build (unchanged)
+api/            Vercel Functions (guestbook, visitor, not-found, github projects/commits)
+public/         static assets (fonts, certificates, icons, images)
 ```
 
 ## SEO
@@ -119,9 +117,9 @@ public/play/    Godot landing + game build (unchanged)
 
 ## Deploy
 
-Vercel: `vercel.json` keeps the security headers, CSP, `/play/` rewrites
-and the daily backup cron; the SPA rewrite is gone because Astro emits real
-routes and `404.html`. `outputDirectory` stays `dist`.
+Vercel: `vercel.json` keeps the security headers, CSP and the daily
+backup cron; the SPA rewrite is gone because Astro emits real routes and
+`404.html`. `outputDirectory` stays `dist`.
 
 Build-time data needs `GITHUB_TOKEN` in the Vercel project env (Production
 build) to avoid unauthenticated GitHub rate limits; without it the build
