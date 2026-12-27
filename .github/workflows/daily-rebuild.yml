@@ -8,13 +8,14 @@ on:
 jobs:
   rebuild:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Trigger Vercel deploy hook
         env:
           VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
         run: |
           if [ -z "$VERCEL_DEPLOY_HOOK" ]; then
-            echo "::error::VERCEL_DEPLOY_HOOK secret is not set"
-            exit 1
+            echo "::warning::VERCEL_DEPLOY_HOOK secret is not set, skipping rebuild"
+            exit 0
           fi
-          curl --fail -X POST "$VERCEL_DEPLOY_HOOK"
+          curl --fail --max-time 120 -X POST "$VERCEL_DEPLOY_HOOK"
