@@ -25,7 +25,7 @@
 
   const MAX_LENGTH = 160;
   const BOARD_CLASS =
-    "relative w-full overflow-hidden rounded-2xl border bg-zinc-950/70 [background-image:radial-gradient(#27272a_1.2px,transparent_1.2px)] [background-size:22px_22px]";
+    "relative w-full overflow-hidden rounded-2xl border bg-zinc-950/70 [background-image:radial-gradient(#252d2b_1.2px,transparent_1.2px)] [background-size:22px_22px]";
   const CONFETTI_COLORS = [
     "#fbbf24",
     "#34d399",
@@ -533,13 +533,13 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <h2
-            class="text-[26px] font-semibold tracking-[-0.01em] text-white"
+            class="text-[30px] font-semibold text-white"
           >
             {strings.guestbook}
           </h2>
           {#if !loading && !loadError}
             <span
-              class="rounded-full border border-zinc-800 px-2 py-0.5 text-[11px] font-mono text-zinc-400"
+              class="rounded-full border border-zinc-800 px-2 py-0.5 text-[11px] text-zinc-400"
             >
               {notesLabel(notes.length)}
             </span>
@@ -567,7 +567,7 @@
           bind:value={searchQuery}
           placeholder={strings.guestbookSearch}
           aria-label={strings.guestbookSearch}
-          class="h-9 w-full rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 font-mono text-xs text-zinc-200 placeholder:text-zinc-500 transition-colors focus:border-zinc-600 focus:outline-none sm:max-w-[260px]"
+          class="h-9 w-full rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 text-sm text-zinc-200 placeholder:text-zinc-500 transition-colors focus:border-zinc-600 focus:outline-none sm:max-w-[260px]"
         />
       </div>
     {/if}
@@ -587,7 +587,7 @@
             : 'min-h-[260px] flex-col gap-3'}"
         >
           {@html iconSvg("loader-circle", 18, "animate-spin text-zinc-600")}
-          <span class="text-xs font-mono text-zinc-400">{strings.loading}</span>
+          <span class="text-xs text-zinc-400">{strings.loading}</span>
         </div>
       {:else if loadError}
         <div
@@ -744,7 +744,7 @@
                   </span>
                 {/if}
               </div>
-              <span class="shrink-0 font-mono {theme.meta}">
+              <span class="shrink-0 text-[11px] {theme.meta}">
                 {formatRelativeTime(note.date, lang)}
               </span>
             </div>
@@ -822,7 +822,7 @@
             <div>
               <label
                 for="guestbook-name"
-                class="mb-1.5 block text-[11px] font-mono uppercase tracking-wider text-zinc-400"
+                class="mb-1.5 block text-xs font-medium text-zinc-400"
               >
                 {strings.guestbookNameLabel}
               </label>
@@ -845,7 +845,7 @@
 
             <div>
               <span
-                class="mb-1.5 block text-[11px] font-mono uppercase tracking-wider text-zinc-400"
+                class="mb-1.5 block text-xs font-medium text-zinc-400"
               >
                 {strings.guestbookColorLabel}
               </span>
@@ -878,7 +878,7 @@
             <div>
               <label
                 for="guestbook-message"
-                class="mb-1.5 block text-[11px] font-mono uppercase tracking-wider text-zinc-400"
+                class="mb-1.5 block text-xs font-medium text-zinc-400"
               >
                 {strings.guestbookMessageLabel}
               </label>
@@ -921,7 +921,7 @@
               class="rounded-lg border p-2.5 {composerTheme.bg} {composerTheme.border} {composerTheme.text}"
             >
               <p
-                class="mb-1 text-[11px] font-mono uppercase tracking-wider opacity-50"
+                class="mb-1 text-xs font-medium opacity-50"
               >
                 {composer.note
                   ? strings.guestbookEditTitle
@@ -932,7 +932,7 @@
               >
                 {composerText.trim() || strings.guestbookMessagePlaceholder}
               </p>
-              <div class="mt-1 text-right text-[10px] font-mono opacity-50">
+              <div class="mt-1 text-right text-[10px] opacity-50">
                 {composerName.trim() || strings.guestbookNamePlaceholder}
               </div>
             </div>

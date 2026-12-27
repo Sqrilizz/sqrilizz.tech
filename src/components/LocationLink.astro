@@ -21,7 +21,7 @@ const isChip = variant === "chip";
   class:list={[
     "group relative transition-colors",
     isChip
-      ? `inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900/70 px-[6px] py-[1px] font-mono text-[11.5px] leading-[16px] align-baseline hover:border-zinc-700 hover:text-zinc-100 ${className}`
+      ? `inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900/70 px-[6px] py-[1px] text-[11.5px] leading-[16px] align-baseline hover:border-zinc-700 hover:text-zinc-100 ${className}`
       : `inline-flex items-center hover:text-zinc-300 ${className}`,
   ]}
 >
@@ -67,7 +67,7 @@ const isChip = variant === "chip";
     {
       meta && (
         <span
-          class="font-mono text-[10px] tabular-nums text-zinc-400"
+          class="text-[10px] tabular-nums text-zinc-400"
           data-tallinn-time={metaLive ? "" : undefined}
         >
           {meta}

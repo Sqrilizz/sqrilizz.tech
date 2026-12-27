@@ -83,7 +83,7 @@ const categories = [
 <section id="setup" class="py-20 px-6">
   <div class="max-w-3xl mx-auto">
     <div class="reveal mb-8">
-      <h2 class="text-[26px] font-semibold tracking-[-0.01em] text-white">
+      <h2 class="text-[30px] font-semibold text-white">
         {t("setupTitle")}
       </h2>
     </div>
@@ -95,7 +95,7 @@ const categories = [
             class="reveal"
             style={`--reveal-delay:${categoryIndex * 60}ms`}
           >
-            <p class="text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-3">
+            <p class="text-xs font-medium text-zinc-400 mb-3">
               {category.title}
             </p>
             <div class="space-y-1.5">
@@ -118,7 +118,7 @@ const categories = [
                       </span>
                     </div>
                     {item.tag && (
-                      <span class="ml-2 flex-shrink-0 font-mono text-[11px] text-zinc-500 transition-colors group-hover:text-zinc-300">
+                      <span class="ml-2 flex-shrink-0 text-[11px] text-zinc-500 transition-colors group-hover:text-zinc-300">
                         {item.tag}
                       </span>
                     )}
@@ -136,7 +136,7 @@ const categories = [
                       </span>
                     </div>
                     {item.tag && (
-                      <span class="ml-2 flex-shrink-0 font-mono text-[11px] text-zinc-500 transition-colors group-hover:text-zinc-300">
+                      <span class="ml-2 flex-shrink-0 text-[11px] text-zinc-500 transition-colors group-hover:text-zinc-300">
                         {item.tag}
                       </span>
                     )}

@@ -26,12 +26,12 @@ const days = Math.max(
         sqrilizz · {now.getFullYear()}
       </span>
 
-      <span class="flex items-center gap-1 font-mono text-[11px]">
+      <span class="flex items-center gap-1 text-xs">
         <a
           href={enPath}
           aria-pressed={lang === "en"}
           class:list={[
-            "cursor-pointer uppercase transition-colors",
+            "cursor-pointer transition-colors",
             lang === "en"
               ? "text-zinc-200"
               : "text-zinc-500 hover:text-zinc-300",
@@ -43,7 +43,7 @@ const days = Math.max(
           href={ruPath}
           aria-pressed={lang === "ru"}
           class:list={[
-            "cursor-pointer uppercase transition-colors",
+            "cursor-pointer transition-colors",
             lang === "ru"
               ? "text-zinc-200"
               : "text-zinc-500 hover:text-zinc-300",
@@ -57,7 +57,7 @@ const days = Math.max(
     <div class="flex items-center gap-4">
       <a
         href={lang === "ru" ? "/ru/certificates" : "/certificates"}
-        class="font-mono text-[11px] uppercase tracking-wider text-zinc-500 transition-colors hover:text-zinc-200"
+        class="text-xs text-zinc-500 transition-colors hover:text-zinc-200"
       >
         {t("certificatesTitle")}
       </a>
@@ -67,7 +67,7 @@ const days = Math.max(
         data-happy={t("happyNewYear")}
         data-template={t("newYearIn", { days })}
         hidden={!guessSeason}
-        class="text-[11px] font-mono text-amber-300/85"
+        class="text-xs text-amber-300/85"
       >
         {isJanuary ? t("happyNewYear") : t("newYearIn", { days })}
       </span>
@@ -102,13 +102,13 @@ const days = Math.max(
       class="h-auto w-[230px] max-w-[65%] opacity-50 transition-opacity duration-300 hover:opacity-90"
     />
     <div class="flex items-center gap-3">
-      <span class="font-mono text-[10px] uppercase tracking-wider text-zinc-600">
+      <span class="text-[11px] text-zinc-600">
         {t("builtAt")} {now.toISOString().slice(0, 10)}
       </span>
       <button
         type="button"
         data-command-open
-        class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-zinc-800 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-500 transition-colors hover:border-zinc-700 hover:text-zinc-200"
+        class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-zinc-800 px-3 py-1 text-xs text-zinc-500 transition-colors hover:border-zinc-700 hover:text-zinc-200"
       >
         <kbd>Ctrl K</kbd>
         <span>{t("commandOpen")}</span>

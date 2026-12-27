@@ -363,7 +363,7 @@
   >
     <div class="flex items-center gap-2">
       <span
-        class="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-zinc-400"
+        class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400"
       >
         {@html iconSvg("music-2", 12)}
         {strings.nowPlaying}
@@ -372,14 +372,14 @@
         href={geniusUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="ml-auto inline-flex items-center gap-0.5 font-mono text-[11px] text-zinc-500 transition-colors hover:text-zinc-300"
+        class="ml-auto inline-flex items-center gap-0.5 text-xs text-zinc-500 transition-colors hover:text-zinc-300"
       >
         genius
         {@html iconSvg("arrow-up-right", 10)}
       </a>
     </div>
 
-    <p class="mt-2 truncate text-center font-mono text-[12px] text-zinc-400">
+    <p class="mt-2 truncate text-center text-xs text-zinc-400">
       {track.song}
       {#if track.artist}<span class="text-zinc-600"> — {track.artist}</span
         >{/if}

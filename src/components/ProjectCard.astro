@@ -145,7 +145,7 @@ const searchText = [
             <span
               data-now-building-badge
               class:list={[
-                "flex-shrink-0 rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wide text-emerald-300",
+                "flex-shrink-0 rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300",
                 !project.isNowBuilding && "hidden",
               ]}
             >
@@ -153,14 +153,14 @@ const searchText = [
             </span>
           </div>
           {project.language && (
-            <span class="flex items-center gap-1.5 text-[11px] text-zinc-400 font-mono">
+            <span class="flex items-center gap-1.5 text-xs text-zinc-400">
               {
                 langIcons[project.language] ? (
                   <Icon
                     name={langIcons[project.language]}
                     size={12}
                     class="flex-shrink-0"
-                    style={`color:${langColors[project.language] || "#a1a1aa"}`}
+                    style={`color:${langColors[project.language] || "#9ba7a4"}`}
                   />
                 ) : (
                   <span
@@ -177,7 +177,7 @@ const searchText = [
       <p class="text-zinc-400 text-[13px] leading-relaxed line-clamp-2 mb-3">
         {project.description}
       </p>
-      <div class="flex items-center gap-3 text-xs text-zinc-400 font-mono">
+      <div class="flex items-center gap-3 text-xs text-zinc-400">
         {project.stars > 0 && (
           <span class="flex items-center gap-1">
             <Icon name="star" size={10} class="text-amber-400/80" />{" "}
@@ -251,7 +251,7 @@ const searchText = [
               <span
                 data-now-building-badge
                 class:list={[
-                  "flex-shrink-0 rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wide text-emerald-300",
+                  "flex-shrink-0 rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300",
                   !project.isNowBuilding && "hidden",
                 ]}
               >
@@ -259,14 +259,14 @@ const searchText = [
               </span>
             </div>
             {project.language && (
-              <span class="flex items-center gap-1.5 text-[11px] text-zinc-400 font-mono">
+              <span class="flex items-center gap-1.5 text-xs text-zinc-400">
                 {
                   langIcons[project.language] ? (
                     <Icon
                       name={langIcons[project.language]}
                       size={12}
                       class="flex-shrink-0"
-                      style={`color:${langColors[project.language] || "#a1a1aa"}`}
+                      style={`color:${langColors[project.language] || "#9ba7a4"}`}
                     />
                   ) : (
                     <span
@@ -291,7 +291,7 @@ const searchText = [
         {project.description}
       </p>
 
-      <div class="flex items-center justify-between gap-3 pt-2 border-t border-zinc-800/40 text-xs text-zinc-400 font-mono">
+      <div class="flex items-center justify-between gap-3 pt-2 border-t border-zinc-800/40 text-xs text-zinc-400">
         <div class="flex items-center gap-3">
           {project.stars > 0 && (
             <span class="flex items-center gap-1">

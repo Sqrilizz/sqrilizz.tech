@@ -49,7 +49,7 @@ const isHolidaySeason =
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content={isHolidaySeason ? "#0b1020" : "#09090b"} />
+    <meta name="theme-color" content={isHolidaySeason ? "#0b1020" : "#090c0b"} />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {
@@ -94,6 +94,13 @@ const isHolidaySeason =
       href={lang === "ru"
         ? "/fonts/open-sans-cyrillic.woff2"
         : "/fonts/open-sans-latin.woff2"}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={lang === "ru" ? "/fonts/lora-cyrillic.woff2" : "/fonts/lora-latin.woff2"}
       as="font"
       type="font/woff2"
       crossorigin
@@ -214,7 +221,7 @@ const isHolidaySeason =
             placeholder={paletteT("commandPlaceholder")}
             autocomplete="off"
             spellcheck="false"
-            class="h-12 w-full bg-transparent font-mono text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
+            class="h-12 w-full bg-transparent text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
           />
           <button
             type="button"
@@ -291,7 +298,7 @@ const isHolidaySeason =
           }
         </div>
         <p
-          class="border-t border-zinc-800 px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-zinc-600"
+          class="border-t border-zinc-800 px-4 py-2 text-[11px] text-zinc-600"
         >
           {paletteT("commandHint")}
         </p>
