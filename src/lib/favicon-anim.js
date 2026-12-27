@@ -1,0 +1,69 @@
+const FRAME_SIZE = 64;
+const FRAME_MS = 80;
+const SPRITE_URL = "/favicon-sprite.png";
+
+const gifLink = document.querySelector('link[rel~="icon"][type="image/gif"]');
+
+if (
+  gifLink &&
+  !window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+) {
+  const sprite = new Image();
+  sprite.decoding = "async";
+  sprite.src = SPRITE_URL;
+
+  sprite.addEventListener("load", () => {
+    const frameCount = Math.floor(sprite.naturalWidth / FRAME_SIZE);
+    if (frameCount < 2) return;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = FRAME_SIZE;
+    canvas.height = FRAME_SIZE;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const frames = [];
+    for (let index = 0; index < frameCount; index += 1) {
+      ctx.clearRect(0, 0, FRAME_SIZE, FRAME_SIZE);
+      ctx.drawImage(
+        sprite,
+        index * FRAME_SIZE,
+        0,
+        FRAME_SIZE,
+        FRAME_SIZE,
+        0,
+        0,
+        FRAME_SIZE,
+        FRAME_SIZE,
+      );
+      frames.push(canvas.toDataURL("image/png"));
+    }
+
+    gifLink.type = "image/png";
+    let frameIndex = 0;
+    let timer = null;
+
+    const show = () => {
+      gifLink.href = frames[frameIndex];
+      frameIndex = (frameIndex + 1) % frames.length;
+    };
+
+    const stop = () => {
+      if (timer) window.clearInterval(timer);
+      timer = null;
+    };
+
+    const start = () => {
+      if (timer) return;
+      show();
+      timer = window.setInterval(show, FRAME_MS);
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stop();
+      else start();
+    });
+
+    if (!document.hidden) start();
+  });
+}
