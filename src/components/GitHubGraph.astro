@@ -1,4 +1,5 @@
 ---
+import Icon from "./Icon.astro";
 import { timeAgo } from "../data/github.js";
 
 const { lang, t, graph, commits } = Astro.props;
@@ -81,7 +82,11 @@ function cellClass(count) {
             data-commit-item
             class="flex items-center gap-2 text-[11px]"
           >
-            <span class="text-zinc-600 w-3 text-center flex-shrink-0">⬆</span>
+            <span
+              class="flex w-3 flex-shrink-0 justify-center text-zinc-600"
+            >
+              <Icon name="arrow-up" size={11} />
+            </span>
             <span class="text-zinc-300 truncate max-w-[200px] sm:max-w-[240px]">
               {commit.message}
             </span>

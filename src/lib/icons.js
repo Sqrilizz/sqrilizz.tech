@@ -295,6 +295,10 @@ export const ICONS = {
     "filled": false,
     "body": "<path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path>"
   },
+  "arrow-up": {
+    "filled": false,
+    "body": "<path d=\"m5 12 7-7 7 7\"></path><path d=\"M12 19V5\"></path>"
+  },
   "arrow-up-right": {
     "filled": false,
     "body": "<path d=\"M7 7h10v10\"></path><path d=\"M7 17 17 7\"></path>"

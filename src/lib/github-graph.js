@@ -1,4 +1,5 @@
 import { timeAgo } from "./time-ago.js";
+import { iconSvg } from "./client-icons.js";
 
 const SNAKE_INTERVAL_MS = 120;
 const SNAKE_RESTART_MS = 2000;
@@ -16,8 +17,8 @@ function createCommitRow(commit, locale) {
   row.dataset.commitItem = "";
 
   const icon = document.createElement("span");
-  icon.className = "text-zinc-600 w-3 text-center flex-shrink-0";
-  icon.textContent = "⬆";
+  icon.className = "flex w-3 flex-shrink-0 justify-center text-zinc-600";
+  icon.innerHTML = iconSvg("arrow-up", 11);
 
   const message = document.createElement("span");
   message.className = "text-zinc-300 truncate max-w-[200px] sm:max-w-[240px]";

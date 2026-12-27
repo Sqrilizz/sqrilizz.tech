@@ -2,6 +2,7 @@ const CLIENT_ICONS = {
   discord: true,
   spotify: true,
   "music-2": false,
+  "arrow-up": false,
   "arrow-up-right": false,
   "minimize-2": false,
   "maximize-2": false,
