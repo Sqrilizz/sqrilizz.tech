@@ -25,3 +25,5 @@ export function iconSvg(name, size = 14, className = "") {
   const classAttr = className ? ` class="${className}"` : "";
   return `<svg viewBox="0 0 24 24" ${presentation} aria-hidden="true" width="${size}" height="${size}"${classAttr}><use href="#icon-${name}"></use></svg>`;
 }
+
+export const CLIENT_ICON_NAMES = Object.keys(CLIENT_ICONS);

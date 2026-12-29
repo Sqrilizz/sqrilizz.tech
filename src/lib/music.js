@@ -74,7 +74,7 @@ function writeCache(key, synced) {
   } catch {}
 }
 
-export function parseSynced(raw) {
+function parseSynced(raw) {
   const lines = [];
 
   raw.split("\n").forEach((row) => {

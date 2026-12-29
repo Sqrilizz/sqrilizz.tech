@@ -1,4 +1,4 @@
-export const PROJECTS_CONFIG = {
+const PROJECTS_CONFIG = {
   githubUsername: "Sqrilizz",
   modrinthUsername: "Sqrilizz",
   excludeRepos: ["Sqrilizz", "sqrilizz", "ZovNew"],

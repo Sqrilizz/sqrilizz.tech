@@ -85,13 +85,20 @@ plain link; no i18n JS ships. `localStorage` keys used by the React version
   numbers, dates and code-ish bits. `npm run verify` enforces a bundle
   budget (`scripts/check-bundle.mjs`).
 
+## Icon sprite
+
+All icons live in one `<symbol>` sprite in `BaseLayout`. After the build,
+`src/integrations/prune-icon-sprite.js` removes the symbols a page never
+references (client-rendered icons from `src/lib/client-icons.js` are always
+kept), which takes ~45 KB off each page.
+
 ## Setup
 
 ```bash
 npm install
 npm run dev      # astro dev on :4321, /api/* proxied locally
 LOCAL_KV=1 npm run dev   # same, but /api/* reads .env.local and hits production KV/Blob
-npm run build    # prebuild fetches the Godot web build if PLAY_BUILD_URL set
+npm run build
 npm run preview
 ```
 
@@ -104,8 +111,9 @@ src/
   components/   Astro sections + DiscordNowPlaying.svelte + Guestbook.svelte
   data/         build-time GitHub/Modrinth fetches
   lib/          i18n, icons, discord/music, guestbook utils+api, small scripts
-  locales/      en.json / ru.json (unchanged)
-  config/       contact email, certificates (unchanged)
+  locales/      en.json / ru.json
+  config/       contact email, certificates
+  integrations/ build hooks (prune-icon-sprite)
   styles/       global.css (old index.css + reveal/roles/confetti keyframes)
 api/            Vercel Functions (guestbook, visitor, not-found, github projects/commits)
 public/         static assets (fonts, certificates, icons, images)

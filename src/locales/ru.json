@@ -29,7 +29,6 @@
   "setupLanguages": "языки",
   "loading": "загрузка...",
   "projectsUnavailable": "Не удалось загрузить проекты.",
-  "projectsRetry": "Попробовать снова",
   "guestbook": "доска заметок",
   "skipToContent": "Перейти к содержимому",
   "statusOnline": "В сети",

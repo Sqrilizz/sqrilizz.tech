@@ -9,7 +9,6 @@ dist/
 .astro/
 build/
 .cache/
-public/play/game/
 
 # Environment variables
 .env

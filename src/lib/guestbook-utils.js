@@ -1,4 +1,4 @@
-export const NOTE_THEMES = {
+const NOTE_THEMES = {
   yellow: {
     bg: "bg-[#fef9c3]",
     border: "border-[#fde047]/60",
@@ -195,7 +195,7 @@ export function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
-export function getFallbackPosition(index, id) {
+function getFallbackPosition(index, id) {
   const seed = Math.abs(Number(id) || index + 1);
   const column = index % 3;
   const row = Math.floor(index / 3);

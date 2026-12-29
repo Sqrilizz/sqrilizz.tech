@@ -2,6 +2,7 @@ import { defineConfig } from "astro/config";
 import svelte from "@astrojs/svelte";
 import sitemap from "@astrojs/sitemap";
 import { loadEnv } from "vite";
+import pruneIconSprite from "./src/integrations/prune-icon-sprite.js";
 
 const LOCAL_API_MODULES = {
   "/api/guestbook": "./api/guestbook.js",
@@ -70,7 +71,7 @@ function localApiPlugin() {
 
 export default defineConfig({
   site: "https://www.sqrilizz.tech",
-  integrations: [svelte(), sitemap()],
+  integrations: [svelte(), sitemap(), pruneIconSprite()],
   vite: {
     plugins: [localApiPlugin()],
     server: {

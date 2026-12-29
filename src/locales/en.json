@@ -27,7 +27,6 @@
   "setupLanguages": "languages",
   "loading": "loading...",
   "projectsUnavailable": "Could not load projects.",
-  "projectsRetry": "Try again",
   "guestbook": "sticky notes",
   "skipToContent": "Skip to content",
   "statusOnline": "Online",

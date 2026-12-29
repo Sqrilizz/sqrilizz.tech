@@ -1,7 +1,6 @@
-# Cosmetic randomness (snow flakes, confetti, note placement) is not a
-# security concern, and scripts/ only ever runs locally with our own args.
+# Cosmetic randomness (snow flakes, confetti, note placement, 404 quips) is not
+# a security concern, and scripts/ only ever runs locally with our own args.
 exclude_paths:
-  - "src/components/ui/Snowfall.jsx"
-  - "src/components/guestbook/ConfettiBurst.jsx"
+  - "src/lib/season.js"
+  - "src/pages/404.astro"
   - "scripts/**"
-  - "public/play/**"

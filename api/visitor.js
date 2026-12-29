@@ -56,10 +56,11 @@ export default async function handler(request) {
       },
     );
   } catch (error) {
+    console.error("visitor counter failed:", error.message);
     return new Response(
       JSON.stringify({
         success: false,
-        error: error.message,
+        error: "Visitor counter unavailable",
       }),
       {
         status: 500,
