@@ -93,14 +93,7 @@ const langIcons = {
   Zig: "zig",
 };
 
-const {
-  project,
-  t,
-  lang = "en",
-  variant = "list",
-  index = 0,
-  total = 0,
-} = Astro.props;
+const { project, t, lang = "en", variant = "list" } = Astro.props;
 const searchText = [
   project.title,
   project.description,
@@ -124,110 +117,88 @@ const searchText = [
     }
     data-project-variant="card"
     class:list={[
-      "group flex w-72 flex-shrink-0 flex-col overflow-hidden rounded-xl border transition duration-200 hover:-translate-y-0.5 hover:border-zinc-700 hover:bg-zinc-900/60 focus-visible:border-zinc-500",
+      "group flex-shrink-0 w-72 rounded-xl border p-4 transition duration-200 hover:-translate-y-0.5 hover:border-zinc-700 hover:bg-zinc-900/60 focus-visible:border-zinc-500",
       project.isNowBuilding
         ? "border-emerald-500/60 bg-emerald-950/20"
         : "border-zinc-800/70 bg-zinc-900/40",
     ]}
   >
-    <div class="relative h-14 overflow-hidden border-b border-zinc-800/50 bg-[radial-gradient(circle_at_75%_100%,#8cf2b0_0%,#0b7a5e_38%,#05150f_82%)]">
-      <canvas
-        width="34"
-        height="7"
-        data-dither-cover
-        data-seed={`${project.title}:${project.language || project.source || ""}`}
-        aria-hidden="true"
-        class="h-full w-full opacity-70 [image-rendering:pixelated] transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
-      ></canvas>
-      <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-zinc-950/55 via-zinc-950/15 to-transparent"></div>
-      <div class="absolute inset-x-0 top-0 flex items-center justify-between px-2.5 py-2 font-mono text-[9px] leading-none tracking-[0.06em] text-white/55">
-        <span>#8CF2B0 · #0B7A5E</span>
-        {index > 0 && total > 0 && (
-          <span>
-            {String(index).padStart(2, "0")} / {String(total).padStart(2, "0")}
+    <div class="flex items-center gap-3 mb-2">
+      <img
+        src={project.logo}
+        alt=""
+        width="32"
+        height="32"
+        loading="lazy"
+        decoding="async"
+        class="w-8 h-8 rounded-lg flex-shrink-0 bg-zinc-800"
+        data-fallback-avatar="https://github.com/Sqrilizz.png"
+      />
+      <div class="min-w-0">
+        <div class="flex min-w-0 items-center gap-2">
+          <h3 class="truncate text-sm font-medium text-zinc-100 transition-colors group-hover:text-white">
+            {project.title}
+          </h3>
+          <span
+            data-now-building-badge
+            class:list={[
+              "flex-shrink-0 rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300",
+              !project.isNowBuilding && "hidden",
+            ]}
+          >
+            {t("nowBuilding")}
+          </span>
+        </div>
+        {project.language && (
+          <span class="flex items-center gap-1.5 text-xs text-zinc-400">
+            {langIcons[project.language] ? (
+              <Icon
+                name={langIcons[project.language]}
+                size={12}
+                class="flex-shrink-0"
+                style={`color:${langColors[project.language] || "#a1a1aa"}`}
+              />
+            ) : (
+              <span
+                class="w-1.5 h-1.5 rounded-full"
+                style={`background-color:${langColors[project.language] || "#666"}`}
+              />
+            )}
+            {project.language}
           </span>
         )}
       </div>
     </div>
-
-    <div class="flex flex-1 flex-col p-4">
-      <div class="mb-2 flex items-center gap-3">
-        <img
-          src={project.logo}
-          alt=""
-          width="32"
-          height="32"
-          loading="lazy"
-          decoding="async"
-          class="h-8 w-8 flex-shrink-0 rounded-lg bg-zinc-800"
-          data-fallback-avatar="https://github.com/Sqrilizz.png"
-        />
-        <div class="min-w-0">
-          <div class="flex min-w-0 items-center gap-2">
-            <h3 class="truncate text-sm font-medium text-zinc-100 transition-colors group-hover:text-white">
-              {project.title}
-            </h3>
-            <span
-              data-now-building-badge
-              class:list={[
-                "flex-shrink-0 rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300",
-                !project.isNowBuilding && "hidden",
-              ]}
-            >
-              {t("nowBuilding")}
-            </span>
-          </div>
-          {project.language && (
-            <span class="flex items-center gap-1.5 text-xs text-zinc-400">
-              {langIcons[project.language] ? (
-                <Icon
-                  name={langIcons[project.language]}
-                  size={12}
-                  class="flex-shrink-0"
-                  style={`color:${langColors[project.language] || "#a1a1aa"}`}
-                />
-              ) : (
-                <span
-                  class="h-1.5 w-1.5 rounded-full"
-                  style={`background-color:${langColors[project.language] || "#666"}`}
-                />
-              )}
-              {project.language}
-            </span>
-          )}
-        </div>
-      </div>
-      <p class="mb-3 text-[13px] leading-relaxed text-zinc-400 line-clamp-2">
-        {project.description}
-      </p>
-      <div class="mt-auto flex items-center gap-3 text-xs text-zinc-400">
-        {project.stars > 0 && (
-          <span class="flex items-center gap-1">
-            <Icon name="star" size={10} class="text-amber-400/80" />{" "}
-            {formatNumber(project.stars)}
-          </span>
+    <p class="text-zinc-400 text-[13px] leading-relaxed line-clamp-2 mb-3">
+      {project.description}
+    </p>
+    <div class="flex items-center gap-3 text-xs text-zinc-400">
+      {project.stars > 0 && (
+        <span class="flex items-center gap-1">
+          <Icon name="star" size={10} class="text-amber-400/80" />{" "}
+          {formatNumber(project.stars)}
+        </span>
+      )}
+      {project.downloads > 0 && (
+        <span class="flex items-center gap-1">
+          <Icon name="download" size={9} /> {formatNumber(project.downloads)}
+        </span>
+      )}
+      <div class="flex items-center gap-1.5 ml-auto">
+        {project.source === "github" && (
+          <Icon
+            name="github"
+            size={13}
+            class="text-zinc-600 group-hover:text-zinc-400 transition-colors"
+          />
         )}
-        {project.downloads > 0 && (
-          <span class="flex items-center gap-1">
-            <Icon name="download" size={9} /> {formatNumber(project.downloads)}
-          </span>
+        {project.hasModrinth && (
+          <Icon
+            name="modrinth"
+            size={13}
+            class="text-zinc-600 group-hover:text-emerald-400 transition-colors"
+          />
         )}
-        <div class="ml-auto flex items-center gap-1.5">
-          {project.source === "github" && (
-            <Icon
-              name="github"
-              size={13}
-              class="text-zinc-600 transition-colors group-hover:text-zinc-400"
-            />
-          )}
-          {project.hasModrinth && (
-            <Icon
-              name="modrinth"
-              size={13}
-              class="text-zinc-600 transition-colors group-hover:text-emerald-400"
-            />
-          )}
-        </div>
       </div>
     </div>
   </a>

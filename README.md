@@ -74,8 +74,6 @@ plain link; no i18n JS ships. `localStorage` keys used by the React version
 - Guestbook search filters stickers by name/text.
 - Spotify/activity progress bars in the presence card.
 - Project cards show relative update time ("36d ago").
-- Showcase project cards render deterministic pixel-dither jade covers on
-  canvas (`src/lib/dither-pattern.js`), seeded per project title/language.
 - Footer shows the build date.
 - Normalized project title matching merges GitHub/Modrinth duplicates
   (`Sqrilizz-Reports` + `Sqrilizz's Reports` were two cards before).
