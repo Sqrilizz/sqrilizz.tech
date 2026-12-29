@@ -1,4 +1,11 @@
 import { kv } from "@vercel/kv";
+import { getClientIp, subnetOf } from "./_lib/client-ip.js";
+import {
+  BOT_NAME_PATTERN,
+  containsBannedContent,
+  looksLikeToken,
+} from "./_lib/moderation.js";
+import { verifyTurnstile } from "./_lib/turnstile.js";
 
 export const config = { runtime: "edge" };
 
@@ -27,33 +34,6 @@ let migrationAttempted = false;
 const likedKey = (id) => `guestbook:liked:${id}`;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-const BOT_NAME_PATTERN = /^(?:request|test|user|guest|admin|nick|bot)\d{2,}$/i;
-
-const BANNED_PATTERNS = [
-  /n+[i1!|l]+g+[e3a4r]+/i,
-  /n+[i1!|l]+g+a+/i,
-  /н+[ие1!]+г+[еаэ]+р*/i,
-  /н+[ие1!]+г+а+/i,
-  /п+[ие1!]+д+[оае]+р/i,
-  /х+[оа]+х+[оа]+л/i,
-  /ч+[уе]+р+[кk]+/i,
-  /х+[ае]+ч/i,
-  /f+[a4]+g+[o0]+t/i,
-  /f+[a4]+g/i,
-  /k+[y1]+s/i,
-];
-
-const URL_PATTERN =
-  /https?:\/\/|www\.|(?:\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,8}\b)|(t\.me|discord\.gg|discord\.com\/invite)/i;
-
-function getClientIp(request) {
-  const realIp = request.headers.get("x-real-ip");
-  if (realIp) return realIp.trim();
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  if (forwardedFor) return forwardedFor.split(",")[0].trim();
-  return "127.0.0.1";
-}
-
 const IP_SALT = process.env.IP_HASH_SALT || "sqrilizz-guestbook";
 
 async function hashKey(value) {
@@ -63,26 +43,6 @@ async function hashKey(value) {
     .slice(0, 10)
     .map((byte) => byte.toString(16).padStart(2, "0"))
     .join("");
-}
-
-function subnetOf(ip) {
-  if (ip.includes(".")) {
-    const parts = ip.split(".");
-    return parts.length === 4 ? `${parts[0]}.${parts[1]}.${parts[2]}.0` : ip;
-  }
-  if (ip.includes(":")) {
-    return `${ip.split(":").slice(0, 4).join(":")}::`;
-  }
-  return ip;
-}
-
-function containsBannedContent(name, text) {
-  const combined = `${name} ${text}`.toLowerCase();
-  if (URL_PATTERN.test(combined)) return true;
-  for (const pattern of BANNED_PATTERNS) {
-    if (pattern.test(combined)) return true;
-  }
-  return false;
 }
 
 const TROLL_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="420" viewBox="0 0 800 420">
@@ -132,54 +92,6 @@ async function trollResponse(status = 403, origin) {
     status,
     headers: { ...headers, "Content-Type": "image/svg+xml; charset=utf-8" },
   });
-}
-
-const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET_KEY;
-const TURNSTILE_ACTION = "guestbook";
-const TURNSTILE_HOSTNAMES = new Set(
-  (process.env.TURNSTILE_HOSTNAMES || "")
-    .split(",")
-    .map((host) => host.trim())
-    .filter(Boolean),
-);
-const TURNSTILE_VERIFY =
-  "https://challenges.cloudflare.com/turnstile/v0/siteverify";
-
-async function verifyTurnstile(token, ip) {
-  if (!TURNSTILE_SECRET) return true;
-  if (typeof token !== "string" || token.length < 10) return false;
-
-  try {
-    const body = new URLSearchParams({
-      secret: TURNSTILE_SECRET,
-      response: token,
-      remoteip: ip,
-    });
-    const response = await fetch(TURNSTILE_VERIFY, { method: "POST", body });
-    if (!response.ok) return false;
-    const result = await response.json();
-    if (result.success !== true) return false;
-    if (result.action && result.action !== TURNSTILE_ACTION) return false;
-    if (
-      TURNSTILE_HOSTNAMES.size > 0 &&
-      !TURNSTILE_HOSTNAMES.has(result.hostname)
-    ) {
-      return false;
-    }
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function looksLikeToken(value) {
-  const clean = String(value || "").trim();
-  if (clean.length < 6 || /\s/.test(clean)) return false;
-  if (!/^[A-Za-z0-9]+$/.test(clean)) return false;
-  const hasDigit = /\d/.test(clean);
-  const hasUpper = /[A-Z]/.test(clean);
-  const hasLower = /[a-z]/.test(clean);
-  return hasDigit && hasUpper && hasLower;
 }
 
 function isSpam(name, text) {
@@ -781,7 +693,7 @@ export default async function handler(request) {
       );
     }
 
-    if (!(await verifyTurnstile(body.turnstileToken, ip))) {
+    if (!(await verifyTurnstile(body.turnstileToken, ip, "guestbook"))) {
       return trollResponse(403, request.url);
     }
 

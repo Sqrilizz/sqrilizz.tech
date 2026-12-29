@@ -1,0 +1,359 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Footer from "./Footer.astro";
+import Icon from "./Icon.astro";
+import { createTranslator } from "../lib/i18n.js";
+import { wishlist, WISHLIST_PRIORITIES } from "../config/wishlist.js";
+import {
+  DISCORD_USERNAME,
+  PAYPAL_ME,
+  TELEGRAM_USERNAME,
+} from "../config/contact.js";
+import { DISCORD_USER_ID } from "../lib/discord.js";
+
+const { lang } = Astro.props;
+const t = createTranslator(lang);
+
+const items = [...wishlist].sort(
+  (a, b) =>
+    Number(Boolean(a.got)) - Number(Boolean(b.got)) ||
+    WISHLIST_PRIORITIES.indexOf(a.priority) -
+      WISHLIST_PRIORITIES.indexOf(b.priority) ||
+    (b.price ?? 0) - (a.price ?? 0),
+);
+const openCount = items.filter((item) => !item.got).length;
+
+const priceFormat = new Intl.NumberFormat(lang, {
+  style: "currency",
+  currency: "EUR",
+  maximumFractionDigits: 0,
+});
+
+const priorityStyles = {
+  high: "border-amber-300/30 bg-amber-300/10 text-amber-200",
+  medium: "border-zinc-700 bg-zinc-800/60 text-zinc-300",
+  low: "border-zinc-800 bg-transparent text-zinc-500",
+};
+
+const paypalUrl = (item) =>
+  item.price !== undefined
+    ? `https://paypal.me/${PAYPAL_ME}/${item.price}EUR`
+    : `https://paypal.me/${PAYPAL_ME}`;
+
+const inputClass =
+  "h-9 w-full rounded-lg border border-zinc-700 bg-zinc-950/60 px-3 text-base text-zinc-100 placeholder:text-zinc-500 outline-none transition-colors focus:border-zinc-400 sm:text-sm";
+const secondaryButton =
+  "inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-950/60 px-3 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white";
+
+const clientStrings = t.dictSubset([
+  "wishlistReserve",
+  "wishlistReserving",
+  "wishlistFormSubmit",
+  "wishlistTaken",
+  "wishlistTakenBy",
+  "wishlistHowtoUntil",
+  "wishlistErrorTaken",
+  "wishlistErrorCooldown",
+  "wishlistErrorLimit",
+  "wishlistErrorVerification",
+  "wishlistErrorUnavailable",
+  "wishlistErrorName",
+  "wishlistErrorContact",
+  "wishlistErrorLocked",
+]);
+
+const now = new Date();
+const isHolidaySeason =
+  now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 15);
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${t("wishlistPageTitle")} — Sqrilizz`}
+  description={t("wishlistPageDescription")}
+  canonicalPath={lang === "ru" ? "/ru/wishlist/" : "/wishlist/"}
+  alternatePaths={{ en: "/wishlist/", ru: "/ru/wishlist/" }}
+>
+  <div
+    data-season-root
+    class:list={[
+      "relative min-h-screen bg-zinc-950",
+      isHolidaySeason ? "season" : undefined,
+    ]}
+  >
+    <a href="#main-content" class="skip-link">{t("skipToContent")}</a>
+
+    <main
+      id="main-content"
+      tabindex={-1}
+      data-wishlist
+      data-strings={JSON.stringify(clientStrings)}
+      class="relative z-10 mx-auto max-w-3xl px-6 py-16 outline-none sm:py-20"
+    >
+      <div class="reveal">
+        <a
+          href={lang === "ru" ? "/ru/" : "/"}
+          class="inline-flex items-center gap-2 text-xs text-zinc-500 transition-colors hover:text-zinc-200"
+        >
+          <Icon name="arrow-left" size={13} />
+          {t("certificatesBack")}
+        </a>
+
+        <div class="mt-8 flex items-end justify-between gap-4">
+          <div>
+            <h1
+              class="text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] text-white md:text-[52px]"
+            >
+              {t("wishlistTitle")}
+            </h1>
+            <p class="mt-3 max-w-md text-sm leading-relaxed text-zinc-400">
+              {t("wishlistSubtitle")}
+            </p>
+          </div>
+          <span class="hidden shrink-0 text-xs text-zinc-500 sm:block">
+            {t("wishlistCount", { count: openCount })}
+          </span>
+        </div>
+        <div
+          class="mt-6 flex items-start gap-3 rounded-lg border border-zinc-800/70 bg-zinc-900/40 px-4 py-3"
+        >
+          <Icon name="lock" size={14} class="mt-0.5 shrink-0 text-zinc-500" />
+          <p class="text-xs leading-relaxed text-zinc-400">
+            {t("wishlistNote")}
+          </p>
+        </div>
+      </div>
+
+      <ul class="mt-8 space-y-3">
+        {
+          items.map((item, index) => (
+            <li
+              data-wish={item.got ? undefined : item.id}
+              class:list={[
+                "reveal rounded-xl border border-zinc-800/70 bg-zinc-900/40 p-4 transition-colors sm:p-5",
+                !item.got && "hover:border-zinc-700/80",
+              ]}
+              style={`--reveal-delay:${index * 50}ms`}
+            >
+              <div
+                data-body
+                class:list={["flex gap-4", item.got && "opacity-50"]}
+              >
+                {item.image ? (
+                  <img
+                    src={item.image}
+                    alt=""
+                    loading="lazy"
+                    width="80"
+                    height="80"
+                    class="h-20 w-20 shrink-0 rounded-lg border border-zinc-800 bg-zinc-800 object-cover"
+                  />
+                ) : (
+                  <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900">
+                    <Icon name="gift" size={20} class="text-zinc-600" />
+                  </div>
+                )}
+
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span
+                      class:list={[
+                        "inline-flex h-5 items-center rounded-md border px-1.5 text-[11px]",
+                        priorityStyles[item.priority],
+                      ]}
+                    >
+                      {t(`wishlistPriority_${item.priority}`)}
+                    </span>
+                    {item.price !== undefined && (
+                      <span class="font-mono text-xs text-zinc-500">
+                        ~{priceFormat.format(item.price)}
+                      </span>
+                    )}
+                  </div>
+
+                  <h2
+                    data-title
+                    class:list={[
+                      "mt-2 text-lg font-semibold tracking-[-0.01em] text-white",
+                      item.got && "line-through decoration-zinc-500",
+                    ]}
+                  >
+                    {item.title}
+                  </h2>
+                  {item.note && (
+                    <p class="mt-1 text-sm leading-relaxed text-zinc-400">
+                      {item.note[lang] ?? item.note.en}
+                    </p>
+                  )}
+
+                  <div class="mt-4 flex flex-wrap items-center gap-2">
+                    {item.got ? (
+                      <span class="inline-flex items-center gap-1.5 text-xs text-zinc-400">
+                        <Icon name="circle-check-big" size={13} />
+                        {t("wishlistGot")}
+                      </span>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          data-reserve
+                          disabled
+                          class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-zinc-600 bg-zinc-100/95 px-3 text-xs font-medium text-zinc-950 transition-colors hover:bg-white disabled:cursor-default disabled:border-zinc-800 disabled:bg-zinc-900 disabled:text-zinc-500 [&[hidden]]:hidden"
+                        >
+                          <Icon name="gift" size={12} />
+                          <span data-label>{t("wishlistReserve")}</span>
+                        </button>
+                        <span
+                          data-got
+                          hidden
+                          class="inline-flex items-center gap-1.5 text-xs text-zinc-400 [&[hidden]]:hidden"
+                        >
+                          <Icon name="circle-check-big" size={13} />
+                          {t("wishlistGot")}
+                        </span>
+                      </>
+                    )}
+                    {item.url && (
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-950/60 px-3 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white"
+                      >
+                        {t("wishlistView")}
+                        <Icon name="external-link" size={12} />
+                      </a>
+                    )}
+                  </div>
+                  {!item.got && (
+                    <form
+                      data-form
+                      hidden
+                      novalidate
+                      class="mt-4 space-y-2 rounded-lg border border-zinc-800 bg-zinc-950/40 p-3"
+                    >
+                      <label class="block">
+                        <span class="sr-only">{t("wishlistFormName")}</span>
+                        <input
+                          name="name"
+                          required
+                          minlength="2"
+                          maxlength="30"
+                          autocomplete="nickname"
+                          placeholder={t("wishlistFormName")}
+                          class={inputClass}
+                        />
+                      </label>
+                      <label class="block">
+                        <span class="sr-only">{t("wishlistFormContact")}</span>
+                        <input
+                          name="contact"
+                          maxlength="33"
+                          autocomplete="off"
+                          autocapitalize="off"
+                          spellcheck="false"
+                          placeholder={t("wishlistFormContact")}
+                          class={inputClass}
+                        />
+                      </label>
+                      <label class="flex cursor-pointer items-center gap-2 py-1 text-xs text-zinc-400">
+                        <input
+                          type="checkbox"
+                          name="public"
+                          class="h-4 w-4 accent-zinc-200"
+                        />
+                        {t("wishlistFormPublic")}
+                      </label>
+                      <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <button
+                          type="submit"
+                          class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-zinc-600 bg-zinc-100/95 px-3 text-xs font-medium text-zinc-950 transition-colors hover:bg-white disabled:cursor-default disabled:opacity-60"
+                        >
+                          <Icon name="gift" size={12} />
+                          <span data-submit-label>{t("wishlistFormSubmit")}</span>
+                        </button>
+                        <button
+                          type="button"
+                          data-form-cancel
+                          class="inline-flex h-9 cursor-pointer items-center rounded-lg px-2 text-xs text-zinc-500 transition-colors hover:text-zinc-200"
+                        >
+                          {t("wishlistFormCancel")}
+                        </button>
+                      </div>
+                    </form>
+                    <div
+                      data-howto
+                      hidden
+                      class="mt-4 rounded-lg border border-emerald-400/20 bg-emerald-400/5 p-3"
+                    >
+                      <p class="text-xs font-medium text-emerald-200">
+                        {t("wishlistMine")}
+                        <span class="font-normal text-emerald-200/70" data-expires />
+                      </p>
+                      <p class="mt-1 text-xs leading-relaxed text-zinc-400">
+                        {t("wishlistHowto")}
+                      </p>
+                      <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <a
+                          href={paypalUrl(item)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-600 bg-zinc-100/95 px-3 text-xs font-medium text-zinc-950 transition-colors hover:bg-white"
+                        >
+                          {t("wishlistPaypal")}
+                          {item.price !== undefined && (
+                            <span class="font-mono">~{priceFormat.format(item.price)}</span>
+                          )}
+                        </a>
+                        <a
+                          href={`https://t.me/${TELEGRAM_USERNAME}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class={secondaryButton}
+                        >
+                          <Icon name="telegram" size={12} />
+                          @{TELEGRAM_USERNAME}
+                        </a>
+                        <a
+                          href={`https://discord.com/users/${DISCORD_USER_ID}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class={secondaryButton}
+                        >
+                          <Icon name="discord" size={12} />
+                          {DISCORD_USERNAME}
+                        </a>
+                        <button
+                          type="button"
+                          data-release
+                          class="inline-flex h-9 cursor-pointer items-center rounded-lg px-2 text-xs text-zinc-500 transition-colors hover:text-zinc-200"
+                        >
+                          {t("wishlistRelease")}
+                        </button>
+                      </div>
+                    </div>
+                    <p
+                      data-status
+                      role="status"
+                      aria-live="polite"
+                      class="mt-2 text-xs text-red-300/90 empty:hidden"
+                    />
+                  )}
+                </div>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </main>
+
+    <div class="relative z-10">
+      <Footer lang={lang} t={t} enPath="/wishlist/" ruPath="/ru/wishlist/" />
+    </div>
+  </div>
+
+  <script>
+    import "../lib/livebits.js";
+    import "../lib/wishlist.js";
+  </script>
+</BaseLayout>

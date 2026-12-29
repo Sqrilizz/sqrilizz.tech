@@ -34,7 +34,7 @@ function loadScript() {
   return scriptPromise;
 }
 
-export async function getTurnstileToken() {
+export async function getTurnstileToken(action = "guestbook") {
   if (!SITE_KEY) return null;
 
   await loadScript();
@@ -55,7 +55,7 @@ export async function getTurnstileToken() {
 
     widgetId = window.turnstile.render(container, {
       sitekey: SITE_KEY,
-      action: "guestbook",
+      action,
       // Invisible until Cloudflare actually needs an interaction.
       appearance: "interaction-only",
       execution: "execute",

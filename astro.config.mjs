@@ -10,6 +10,8 @@ const LOCAL_API_MODULES = {
   "/api/not-found": "./api/not-found.js",
   "/api/github-projects": "./api/github-projects.js",
   "/api/github-commits": "./api/github-commits.js",
+  "/api/wishlist": "./api/wishlist.js",
+  "/api/telegram-webhook": "./api/telegram-webhook.js",
 };
 
 function loadServerEnv(mode) {

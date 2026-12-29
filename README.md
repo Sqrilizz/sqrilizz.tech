@@ -61,14 +61,15 @@ plain link; no i18n JS ships. `localStorage` keys used by the React version
   GoatCounter tag was removed so visits are not double-counted.
 - The 404 page is a real static `404.html`; Russian text applies from
   `localStorage` when present.
-- Dev server proxies `/api/*` to the Vercel functions (`astro.config.mjs`),
-  so the guestbook works locally without KV (in-memory fallback), like the
-  old Vite plugin — now for visitor/not-found/github-projects too.
+- Dev server proxies `/api/*` to the Vercel functions (`astro.config.mjs`).
+  Without KV the guestbook falls back to memory and the visitor counter and
+  wishlist answer with an error; `LOCAL_KV=1` loads `.env.local` so the
+  functions talk to the production KV/Blob stores.
 
 ## New in the Astro copy (not in the React version)
 
 - Ctrl/Cmd+K command palette (`src/lib/command-palette.js`): jump to
-  sections/certificates, switch language, copy Discord/email, toggle the
+  sections/certificates/wishlist, switch language, copy Discord/email, toggle the
   winter theme. Footer has a matching button.
 - Guestbook search filters stickers by name/text.
 - Spotify/activity progress bars in the presence card.
@@ -84,6 +85,39 @@ plain link; no i18n JS ships. `localStorage` keys used by the React version
   Labels and buttons use the text typeface while monospace stays on
   numbers, dates and code-ish bits. `npm run verify` enforces a bundle
   budget (`scripts/check-bundle.mjs`).
+
+## Wishlist
+
+Items live in `src/config/wishlist.js` (`title`, optional `note.{en,ru}`,
+`price` in EUR, `priority` high/medium/low, optional `url`/`image`,
+`got: true` once received). Images are 256×256 WebP in `public/wishlist/`.
+
+Reserving asks for a name (required), a Telegram/Discord handle (optional)
+and whether the name may be shown publicly. The gifter then sees how to
+gift: a PayPal.me link with the price filled in, or Telegram/Discord to
+sort it out in DMs (no address is ever shared). Reservations live in KV
+(`wishlist:reservations`), expire after 14 days and can be cancelled from
+the same browser via a secret kept in `localStorage`.
+
+Each reservation or cancellation sends a Telegram message to
+`TELEGRAM_CHAT_ID` with buttons to release the reservation or mark the wish
+as gifted (stored in `wishlist:got`, shown as "already got it"; the button
+can be undone). `/wishlist` in that chat lists the current state.
+
+Spam guards: Turnstile, name/contact filters shared with the guestbook
+(`api/_lib/moderation.js`), at most 2 active reservations per visitor and
+/24 subnet, a 60 s cooldown, at most 5 Telegram messages per hour (then one
+warning) and `WISHLIST_LOCKED=1` as a kill switch.
+
+Webhook setup, once per bot (the webhook replaces `getUpdates`, so the bot
+must not be polled by anything else):
+
+```bash
+curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
+  -d url=https://www.sqrilizz.tech/api/telegram-webhook \
+  -d secret_token="$TELEGRAM_WEBHOOK_SECRET" \
+  -d 'allowed_updates=["message","callback_query"]'
+```
 
 ## Icon sprite
 
@@ -106,23 +140,24 @@ npm run preview
 
 ```
 src/
-  pages/        index (EN), ru/index, certificates, ru/certificates, 404
+  pages/        index, certificates, wishlist (EN at /, RU under /ru/), 404
   layouts/      BaseLayout (head, OG, Discord embed, icon sprite, season)
   components/   Astro sections + DiscordNowPlaying.svelte + Guestbook.svelte
   data/         build-time GitHub/Modrinth fetches
   lib/          i18n, icons, discord/music, guestbook utils+api, small scripts
   locales/      en.json / ru.json
-  config/       contact email, certificates
+  config/       contact email, certificates, wishlist items
   integrations/ build hooks (prune-icon-sprite)
   styles/       global.css (old index.css + reveal/roles/confetti keyframes)
-api/            Vercel Functions (guestbook, visitor, not-found, github projects/commits)
+api/            Vercel Functions (guestbook, wishlist, telegram-webhook, visitor, not-found, github projects/commits)
+api/_lib/       helpers shared by the functions (Turnstile, moderation, client IP, Telegram, wishlist store)
 public/         static assets (fonts, certificates, icons, images)
 ```
 
 ## SEO
 
 `@astrojs/sitemap` generates `/sitemap-index.xml` from the real routes
-(`/`, `/ru/`, `/certificates/`, `/ru/certificates/`); the old hand-written
+(`/`, `/certificates/`, `/wishlist/` and their `/ru/` twins); the old hand-written
 `public/sitemap.xml` is gone. EN/RU pages carry `hreflang` alternates plus
 `x-default` via `alternatePaths` in `BaseLayout`.
 
