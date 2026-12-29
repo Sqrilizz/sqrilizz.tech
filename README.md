@@ -90,7 +90,9 @@ plain link; no i18n JS ships. `localStorage` keys used by the React version
 
 Items live in `src/config/wishlist.js` (`title`, optional `note.{en,ru}`,
 `price` in EUR, `priority` high/medium/low, optional `url`/`image`,
-`got: true` once received). Images are 256×256 WebP in `public/wishlist/`.
+`got: true` once received, `pool: true` to allow chipping in). Images are
+256×256 WebP in `public/wishlist/`. `BIRTHDAY` drives the countdown under
+the title.
 
 Reserving asks for a name (required), a Telegram/Discord handle (optional)
 and whether the name may be shown publicly. The gifter then sees how to
@@ -99,14 +101,22 @@ sort it out in DMs (no address is ever shared). Reservations live in KV
 (`wishlist:reservations`), expire after 14 days and can be cancelled from
 the same browser via a secret kept in `localStorage`.
 
-Each reservation or cancellation sends a Telegram message to
-`TELEGRAM_CHAT_ID` with buttons to release the reservation or mark the wish
-as gifted (stored in `wishlist:got`, shown as "already got it"; the button
+Items with `pool: true` can also be pooled: anyone can chip in a whole
+amount from 5 € up to what is left (the last few euros below 5 are allowed
+so a pool can close). Pledges live in `wishlist:pledges`, one per visitor
+per item, with the same 14-day expiry and secret-based cancel. A pool with
+pledges can no longer be reserved whole, and a reserved item takes no
+pledges. The page shows a progress bar with the total, the number of people
+and the names of those who opted in.
+
+Each reservation, pledge or cancellation sends a Telegram message to
+`TELEGRAM_CHAT_ID` with buttons to release the reservation (or drop the
+pledge) or mark the wish as gifted (stored in `wishlist:got`, shown as "already got it"; the button
 can be undone). `/wishlist` in that chat lists the current state.
 
 Spam guards: Turnstile, name/contact filters shared with the guestbook
 (`api/_lib/moderation.js`), at most 2 active reservations per visitor and
-/24 subnet, a 60 s cooldown, at most 5 Telegram messages per hour (then one
+/24 subnet (reservations and pledges together), a 60 s cooldown, at most 5 Telegram messages per hour (then one
 warning) and `WISHLIST_LOCKED=1` as a kill switch.
 
 Webhook setup, once per bot (the webhook replaces `getUpdates`, so the bot
@@ -118,6 +128,18 @@ curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
   -d secret_token="$TELEGRAM_WEBHOOK_SECRET" \
   -d 'allowed_updates=["message","callback_query"]'
 ```
+
+`/wishlist/` and `/ru/wishlist/` have their own share images,
+`public/og-wishlist.jpg` and `public/og-wishlist-ru.jpg`, passed to
+`BaseLayout` via `ogImage`/`ogImageAlt`.
+
+## Tests
+
+`npm test` runs `node --test tests/`: the wishlist and Telegram webhook
+handlers against an in-process fake of the Upstash REST API
+(`tests/helpers/fake-kv.js`), with Telegram calls captured by a stubbed
+`fetch`. Nothing touches real KV or Telegram. `npm run verify` runs the
+tests, the build and the bundle budget check.
 
 ## Icon sprite
 
@@ -132,6 +154,7 @@ kept), which takes ~45 KB off each page.
 npm install
 npm run dev      # astro dev on :4321, /api/* proxied locally
 LOCAL_KV=1 npm run dev   # same, but /api/* reads .env.local and hits production KV/Blob
+npm test
 npm run build
 npm run preview
 ```

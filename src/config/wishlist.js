@@ -1,5 +1,7 @@
 export const WISHLIST_PRIORITIES = ["high", "medium", "low"];
 
+export const BIRTHDAY = { month: 7, day: 9 };
+
 export const wishlist = [
   {
     id: "nuphy-node75",
@@ -10,6 +12,7 @@ export const wishlist = [
     },
     price: 119,
     priority: "high",
+    pool: true,
     url: "https://nuphy.com/products/nuphy-node75-low-profile-wireless-mechanical-keyboard",
     image: "/wishlist/nuphy-node75.webp",
   },
@@ -22,6 +25,7 @@ export const wishlist = [
     },
     price: 78,
     priority: "medium",
+    pool: true,
     url: "https://www.hinnavaatlus.ee/7832816/fifine-am8t-black/",
     image: "/wishlist/fifine-am8t.webp",
   },
@@ -34,6 +38,7 @@ export const wishlist = [
     },
     price: 50,
     priority: "medium",
+    pool: true,
     url: "https://www.aliexpress.com/w/wholesale-aula-win60-he.html",
     image: "/wishlist/aula-win60-he.webp",
   },

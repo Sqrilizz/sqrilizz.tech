@@ -2,7 +2,9 @@ import { wishlist } from "../src/config/wishlist.js";
 import { buttons, escapeHtml, ownerChatId, telegram } from "./_lib/telegram.js";
 import {
   markGot,
-  readReservations,
+  pledgedTotal,
+  readState,
+  releasePledge,
   releaseReservation,
   unmarkGot,
   wishById,
@@ -15,14 +17,28 @@ const ok = () => new Response("ok", { status: 200 });
 const formatDate = (ms) =>
   new Date(ms).toLocaleDateString("ru-RU", { timeZone: "Europe/Tallinn" });
 
+const describe = (record) => {
+  const contact = record.contact ? ` (${escapeHtml(record.contact)})` : "";
+  return `<b>${escapeHtml(record.name)}</b>${contact}`;
+};
+
 async function listWishlist() {
-  const { active, got } = await readReservations();
+  const { reservations, pledges, got } = await readState();
   const lines = wishlist.map((item) => {
-    if (got.has(item.id)) return `✅ ${escapeHtml(item.title)}: подарено`;
-    const record = active.get(item.id);
-    if (!record) return `▫️ ${escapeHtml(item.title)}: свободно`;
-    const contact = record.contact ? ` (${escapeHtml(record.contact)})` : "";
-    return `🎁 ${escapeHtml(item.title)}: <b>${escapeHtml(record.name)}</b>${contact}, до ${formatDate(record.expiresAt)}`;
+    const title = escapeHtml(item.title);
+    if (got.has(item.id)) return `✅ ${title}: подарено`;
+    const record = reservations.get(item.id);
+    if (record) {
+      return `🎁 ${title}: ${describe(record)}, до ${formatDate(record.expiresAt)}`;
+    }
+    const pool = pledges.get(item.id);
+    if (pool) {
+      const people = pool
+        .map((pledge) => `${describe(pledge)} ${pledge.amount} €`)
+        .join(", ");
+      return `💶 ${title}: ${pledgedTotal(pool)} из ${item.price} € (${people})`;
+    }
+    return `▫️ ${title}: свободно`;
   });
   return lines.join("\n");
 }
@@ -33,7 +49,13 @@ const ACTIONS = {
     return {
       toast: released ? "бронь снята" : "брони уже нет",
       status: "🚫 бронь снята",
-      markup: undefined,
+    };
+  },
+  async unpledge(id, pledgeId) {
+    const released = pledgeId ? await releasePledge(id, pledgeId) : false;
+    return {
+      toast: released ? "взнос убран" : "взноса уже нет",
+      status: "🚫 взнос убран",
     };
   },
   async got(id) {
@@ -49,16 +71,15 @@ const ACTIONS = {
     return {
       toast: "снова в вишлисте",
       status: "↩️ «подарено» отменено, желание снова свободно",
-      markup: undefined,
     };
   },
 };
 
 async function handleCallback(query) {
-  const [scope, action, id] = String(query.data || "").split(":");
-  const handler = scope === "wl" ? ACTIONS[action] : undefined;
+  const [scope, action, id, pledgeId] = String(query.data || "").split(":");
+  const known = scope === "wl" && Object.hasOwn(ACTIONS, action) && wishById(id);
 
-  if (!handler || !wishById(id)) {
+  if (!known) {
     await telegram("answerCallbackQuery", {
       callback_query_id: query.id,
       text: "неизвестное действие",
@@ -66,7 +87,7 @@ async function handleCallback(query) {
     return;
   }
 
-  const result = await handler(id);
+  const result = await ACTIONS[action](id, pledgeId);
   await telegram("answerCallbackQuery", {
     callback_query_id: query.id,
     text: result.toast,
