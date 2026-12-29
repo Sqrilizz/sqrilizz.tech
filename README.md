@@ -135,13 +135,13 @@ curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
 
 ## Tests
 
-`npm test` runs `node --test tests/`: the wishlist and Telegram webhook
-handlers against an in-process fake of the Upstash REST API
-(`tests/helpers/fake-kv.js`), with Telegram calls captured by a stubbed
-`fetch`. Nothing touches real KV or Telegram. `npm run verify` runs the
-Prettier check, ESLint, `astro check`, the tests, the build and the bundle
-budget check; the same command runs in GitHub Actions on every push and
-pull request.
+`npm test` runs `node --test tests/*.test.js`: the guestbook, wishlist and
+Telegram webhook handlers against an in-process fake of the Upstash REST
+API (`tests/helpers/fake-kv.js`), with Telegram and raid asset calls captured
+by a stubbed `fetch`. Nothing touches real KV or Telegram. `npm run verify`
+runs the Prettier check, ESLint, `astro check`, the tests, the build and the
+bundle budget check; the same command runs in GitHub Actions on every push
+and pull request.
 
 ## Icon sprite
 
