@@ -1,4 +1,4 @@
-const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
+const SITE_KEY = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 
 export const turnstileEnabled = Boolean(SITE_KEY);
 
