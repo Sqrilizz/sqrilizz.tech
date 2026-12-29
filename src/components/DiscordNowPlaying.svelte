@@ -12,7 +12,7 @@
 
   let { strings } = $props();
 
-  const ROW_HEIGHT = 38;
+  const ROW_HEIGHT = 44;
   const WINDOW_ROWS = 5;
   const CENTER_ROW = 2;
   const CLOCK_TICK_MS = 100;
@@ -64,6 +64,7 @@
         return {
           text: word.text,
           index,
+          fill,
           clip: `inset(0 ${(1 - fill) * 100}% 0 0)`,
           ball: index === ballIndex,
         };
@@ -83,6 +84,7 @@
       return {
         text: word.text,
         index: word.index,
+        fill,
         clip: `inset(0 ${(1 - fill) * 100}% 0 0)`,
         ball: word.index === ballIndex,
       };
@@ -499,8 +501,8 @@
                     {#if word.ball}
                       <span
                         aria-hidden="true"
-                        class="lyric-ball absolute -bottom-px h-1.5 w-1.5 rounded-full bg-zinc-100 shadow-[0_0_8px_rgba(244,244,245,0.8)]"
-                        style="left: calc(50% - 3px)"
+                        class="lyric-ball absolute h-1 w-1 rounded-full bg-zinc-100 shadow-[0_0_8px_rgba(244,244,245,0.9)]"
+                        style="left: calc({word.fill * 100}% - 2px); top: -3px"
                       ></span>
                     {/if}
                   </span>

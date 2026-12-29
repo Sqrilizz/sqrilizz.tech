@@ -399,6 +399,7 @@ html.reveal-io .reveal.in {
 }
 
 .lyric-ball {
+  transition: left 100ms linear;
   animation: lyric-ball 0.45s ease-in-out infinite;
 }
 
@@ -408,7 +409,7 @@ html.reveal-io .reveal.in {
     transform: translateY(0);
   }
   45% {
-    transform: translateY(-4px);
+    transform: translateY(-2px);
   }
 }
 
