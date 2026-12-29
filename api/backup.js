@@ -28,11 +28,16 @@ export default async function handler(request, response) {
     ? new URL(request.url).searchParams.get("secret")
     : request?.query?.secret;
   const send = (status, body) =>
-    isNode ? response.status(status).json(body) : Response.json(body, { status });
+    isNode
+      ? response.status(status).json(body)
+      : Response.json(body, { status });
 
   const secret = process.env.CRON_SECRET;
   if (!secret) {
-    return send(500, { success: false, error: "CRON_SECRET is not configured" });
+    return send(500, {
+      success: false,
+      error: "CRON_SECRET is not configured",
+    });
   }
 
   if (header !== `Bearer ${secret}` && query !== secret) {

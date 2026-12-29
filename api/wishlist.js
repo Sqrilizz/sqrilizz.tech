@@ -38,8 +38,7 @@ const TURNSTILE_ACTION = "wishlist";
 const CONTACT_PATTERN = /^@?[A-Za-z0-9_.]{2,32}$/;
 
 const cooldownKey = (visitor) => `wishlist:cooldown:${visitor}`;
-const notifyKey = () =>
-  `wishlist:notify:${Math.floor(Date.now() / 3600000)}`;
+const notifyKey = () => `wishlist:notify:${Math.floor(Date.now() / 3600000)}`;
 
 function json(status, payload) {
   return new Response(JSON.stringify(payload), {
@@ -126,7 +125,8 @@ async function notifyOwner(text, replyMarkup) {
 }
 
 async function admit(body, ip) {
-  if (process.env.WISHLIST_LOCKED === "1") return { error: fail(503, "locked") };
+  if (process.env.WISHLIST_LOCKED === "1")
+    return { error: fail(503, "locked") };
 
   if (!(await verifyTurnstile(body.turnstileToken, ip, TURNSTILE_ACTION))) {
     return { error: fail(403, "verification") };
@@ -266,9 +266,11 @@ async function pledge(id, item, body, ip) {
 }
 
 async function verifySecret(record, secret) {
-  return typeof secret === "string" &&
+  return (
+    typeof secret === "string" &&
     secret.length <= 64 &&
-    record.secret === (await sha256Hex(secret));
+    record.secret === (await sha256Hex(secret))
+  );
 }
 
 async function release(id, item, body) {
@@ -310,7 +312,9 @@ function publicView({ reservations, pledges, got }) {
       id,
       pledged: pledgedTotal(list),
       count: list.length,
-      names: list.filter((record) => record.public).map((record) => record.name),
+      names: list
+        .filter((record) => record.public)
+        .map((record) => record.name),
     })),
     got: [...got],
   };

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+public/
+package-lock.json
+.env*
+skills/
+.agents/
+src/lib/icons.js

@@ -110,27 +110,68 @@ describe("reservations", () => {
     );
 
     const state = await api();
-    assert.deepEqual(state.reserved.map((r) => [r.id, r.name]), [["vxe-r1-pro", null]]);
+    assert.deepEqual(
+      state.reserved.map((r) => [r.id, r.name]),
+      [["vxe-r1-pro", null]],
+    );
 
-    assert.equal((await api({ action: "release", id: "vxe-r1-pro", secret: "nope" })).error, "forbidden");
-    assert.equal((await api({ action: "release", id: "vxe-r1-pro", secret: reserved.secret })).success, true);
+    assert.equal(
+      (await api({ action: "release", id: "vxe-r1-pro", secret: "nope" }))
+        .error,
+      "forbidden",
+    );
+    assert.equal(
+      (
+        await api({
+          action: "release",
+          id: "vxe-r1-pro",
+          secret: reserved.secret,
+        })
+      ).success,
+      true,
+    );
     assert.deepEqual((await api()).reserved, []);
   });
 
   test("public names are shown, private ones are not", async () => {
-    await api({ action: "reserve", id: "vxe-r1-pro", name: "Петя", public: true });
+    await api({
+      action: "reserve",
+      id: "vxe-r1-pro",
+      name: "Петя",
+      public: true,
+    });
     await api({ action: "reserve", id: "usb-c-hub", name: "Вася" });
-    const names = Object.fromEntries((await api()).reserved.map((r) => [r.id, r.name]));
+    const names = Object.fromEntries(
+      (await api()).reserved.map((r) => [r.id, r.name]),
+    );
     assert.deepEqual(names, { "vxe-r1-pro": "Петя", "usb-c-hub": null });
   });
 
   test("rejects bad names and contacts", async () => {
-    for (const name of ["", "a", "user123", "go to site.com", "<b>x</b>", "x".repeat(31)]) {
-      assert.equal((await api({ action: "reserve", id: "usb-c-hub", name })).error, "name", name);
+    for (const name of [
+      "",
+      "a",
+      "user123",
+      "go to site.com",
+      "<b>x</b>",
+      "x".repeat(31),
+    ]) {
+      assert.equal(
+        (await api({ action: "reserve", id: "usb-c-hub", name })).error,
+        "name",
+        name,
+      );
     }
     for (const contact of ["t.me/x y", "@a", "has space"]) {
       assert.equal(
-        (await api({ action: "reserve", id: "usb-c-hub", name: "Даня", contact })).error,
+        (
+          await api({
+            action: "reserve",
+            id: "usb-c-hub",
+            name: "Даня",
+            contact,
+          })
+        ).error,
         "contact",
         contact,
       );
@@ -139,77 +180,239 @@ describe("reservations", () => {
 
   test("an item can be reserved only once", async () => {
     await api({ action: "reserve", id: "usb-c-hub", name: "Даня" });
-    assert.equal((await api({ action: "reserve", id: "usb-c-hub", name: "Петя" })).error, "taken");
+    assert.equal(
+      (await api({ action: "reserve", id: "usb-c-hub", name: "Петя" })).error,
+      "taken",
+    );
   });
 
   test("cooldown and per-subnet limit", async () => {
     const ip = "192.168.5.10";
-    assert.equal((await api({ action: "reserve", id: "usb-c-hub", name: "Даня" }, ip)).success, true);
-    assert.equal((await api({ action: "reserve", id: "vxe-r1-pro", name: "Даня" }, ip)).error, "cooldown");
+    assert.equal(
+      (await api({ action: "reserve", id: "usb-c-hub", name: "Даня" }, ip))
+        .success,
+      true,
+    );
+    assert.equal(
+      (await api({ action: "reserve", id: "vxe-r1-pro", name: "Даня" }, ip))
+        .error,
+      "cooldown",
+    );
 
-    assert.equal((await api({ action: "reserve", id: "vxe-r1-pro", name: "Даня" }, "192.168.5.11")).success, true);
-    assert.equal((await api({ action: "reserve", id: "moondrop-chu-ii", name: "Даня" }, "192.168.5.12")).error, "limit");
+    assert.equal(
+      (
+        await api(
+          { action: "reserve", id: "vxe-r1-pro", name: "Даня" },
+          "192.168.5.11",
+        )
+      ).success,
+      true,
+    );
+    assert.equal(
+      (
+        await api(
+          { action: "reserve", id: "moondrop-chu-ii", name: "Даня" },
+          "192.168.5.12",
+        )
+      ).error,
+      "limit",
+    );
   });
 
   test("expired reservations free the item", async () => {
     await api({ action: "reserve", id: "usb-c-hub", name: "Даня" });
-    const record = JSON.parse(kv.store.get("wishlist:reservations").get("usb-c-hub"));
+    const record = JSON.parse(
+      kv.store.get("wishlist:reservations").get("usb-c-hub"),
+    );
     record.expiresAt = Date.now() - 1;
-    kv.store.get("wishlist:reservations").set("usb-c-hub", JSON.stringify(record));
+    kv.store
+      .get("wishlist:reservations")
+      .set("usb-c-hub", JSON.stringify(record));
     assert.deepEqual((await api()).reserved, []);
-    assert.equal((await api({ action: "reserve", id: "usb-c-hub", name: "Петя" })).success, true);
+    assert.equal(
+      (await api({ action: "reserve", id: "usb-c-hub", name: "Петя" })).success,
+      true,
+    );
   });
 
   test("unknown ids, unknown actions and prototype keys are rejected", async () => {
-    assert.equal((await api({ action: "reserve", id: "nope", name: "Даня" })).error, "not_found");
+    assert.equal(
+      (await api({ action: "reserve", id: "nope", name: "Даня" })).error,
+      "not_found",
+    );
     for (const action of ["toString", "constructor", "__proto__", "hack"]) {
-      assert.equal((await api({ action, id: "usb-c-hub" })).error, "bad_request", action);
+      assert.equal(
+        (await api({ action, id: "usb-c-hub" })).error,
+        "bad_request",
+        action,
+      );
     }
   });
 
   test("WISHLIST_LOCKED stops new reservations", async () => {
     process.env.WISHLIST_LOCKED = "1";
-    assert.equal((await api({ action: "reserve", id: "usb-c-hub", name: "Даня" })).error, "locked");
+    assert.equal(
+      (await api({ action: "reserve", id: "usb-c-hub", name: "Даня" })).error,
+      "locked",
+    );
   });
 });
 
 describe("pooled gifts", () => {
   test("pledges add up and lock out a whole reservation", async () => {
-    const first = await api({ action: "pledge", id: "nuphy-node75", amount: 60, name: "Даня", public: true });
+    const first = await api({
+      action: "pledge",
+      id: "nuphy-node75",
+      amount: 60,
+      name: "Даня",
+      public: true,
+    });
     assert.equal(first.success, true);
     assert.match(first.pledgeId, /^[a-f0-9-]{8}$/);
     assert.match(sentMessages().at(-1).body.text, /60 €.*собрано 60 из 119/s);
 
-    assert.equal((await api({ action: "reserve", id: "nuphy-node75", name: "Петя" })).error, "pooling");
-    assert.equal((await api({ action: "pledge", id: "nuphy-node75", amount: 60, name: "Петя" })).error, "amount");
+    assert.equal(
+      (await api({ action: "reserve", id: "nuphy-node75", name: "Петя" }))
+        .error,
+      "pooling",
+    );
+    assert.equal(
+      (
+        await api({
+          action: "pledge",
+          id: "nuphy-node75",
+          amount: 60,
+          name: "Петя",
+        })
+      ).error,
+      "amount",
+    );
 
-    await api({ action: "pledge", id: "nuphy-node75", amount: 59, name: "Петя" });
+    await api({
+      action: "pledge",
+      id: "nuphy-node75",
+      amount: 59,
+      name: "Петя",
+    });
     const [pool] = (await api()).pools;
-    assert.deepEqual(pool, { id: "nuphy-node75", pledged: 119, count: 2, names: ["Даня"] });
-    assert.equal((await api({ action: "pledge", id: "nuphy-node75", amount: 5, name: "Вася" })).error, "funded");
+    assert.deepEqual(pool, {
+      id: "nuphy-node75",
+      pledged: 119,
+      count: 2,
+      names: ["Даня"],
+    });
+    assert.equal(
+      (
+        await api({
+          action: "pledge",
+          id: "nuphy-node75",
+          amount: 5,
+          name: "Вася",
+        })
+      ).error,
+      "funded",
+    );
   });
 
   test("amount rules and pool-only items", async () => {
     for (const amount of [0, 4, 2.5, "10", -5]) {
-      assert.equal((await api({ action: "pledge", id: "fifine-am8t", amount, name: "Даня" })).error, "amount", String(amount));
+      assert.equal(
+        (
+          await api({
+            action: "pledge",
+            id: "fifine-am8t",
+            amount,
+            name: "Даня",
+          })
+        ).error,
+        "amount",
+        String(amount),
+      );
     }
-    assert.equal((await api({ action: "pledge", id: "vxe-r1-pro", amount: 10, name: "Даня" })).error, "bad_request");
+    assert.equal(
+      (
+        await api({
+          action: "pledge",
+          id: "vxe-r1-pro",
+          amount: 10,
+          name: "Даня",
+        })
+      ).error,
+      "bad_request",
+    );
   });
 
   test("the last few euros below the minimum can still close a pool", async () => {
-    await api({ action: "pledge", id: "aula-win60-he", amount: 47, name: "Даня" });
-    assert.equal((await api({ action: "pledge", id: "aula-win60-he", amount: 2, name: "Петя" })).error, "amount");
-    assert.equal((await api({ action: "pledge", id: "aula-win60-he", amount: 3, name: "Петя" })).success, true);
+    await api({
+      action: "pledge",
+      id: "aula-win60-he",
+      amount: 47,
+      name: "Даня",
+    });
+    assert.equal(
+      (
+        await api({
+          action: "pledge",
+          id: "aula-win60-he",
+          amount: 2,
+          name: "Петя",
+        })
+      ).error,
+      "amount",
+    );
+    assert.equal(
+      (
+        await api({
+          action: "pledge",
+          id: "aula-win60-he",
+          amount: 3,
+          name: "Петя",
+        })
+      ).success,
+      true,
+    );
   });
 
   test("one pledge per visitor per item; unpledge needs the secret", async () => {
     const ip = "172.20.1.1";
-    const pledge = await api({ action: "pledge", id: "aula-win60-he", amount: 20, name: "Даня" }, ip);
-    for (const key of [...kv.store.keys()]) if (key.startsWith("wishlist:cooldown:")) kv.store.delete(key);
-    assert.equal((await api({ action: "pledge", id: "aula-win60-he", amount: 10, name: "Даня" }, ip)).error, "already_pledged");
+    const pledge = await api(
+      { action: "pledge", id: "aula-win60-he", amount: 20, name: "Даня" },
+      ip,
+    );
+    for (const key of [...kv.store.keys()])
+      if (key.startsWith("wishlist:cooldown:")) kv.store.delete(key);
+    assert.equal(
+      (
+        await api(
+          { action: "pledge", id: "aula-win60-he", amount: 10, name: "Даня" },
+          ip,
+        )
+      ).error,
+      "already_pledged",
+    );
 
-    assert.equal((await api({ action: "unpledge", id: "aula-win60-he", pledgeId: pledge.pledgeId, secret: "x" })).error, "forbidden");
-    assert.equal((await api({ action: "unpledge", id: "aula-win60-he", pledgeId: pledge.pledgeId, secret: pledge.secret })).success, true);
+    assert.equal(
+      (
+        await api({
+          action: "unpledge",
+          id: "aula-win60-he",
+          pledgeId: pledge.pledgeId,
+          secret: "x",
+        })
+      ).error,
+      "forbidden",
+    );
+    assert.equal(
+      (
+        await api({
+          action: "unpledge",
+          id: "aula-win60-he",
+          pledgeId: pledge.pledgeId,
+          secret: pledge.secret,
+        })
+      ).success,
+      true,
+    );
     assert.deepEqual((await api()).pools, []);
   });
 });
@@ -224,7 +427,12 @@ describe("telegram webhook", () => {
 
   test("got / ungot / release / unpledge buttons", async () => {
     await api({ action: "reserve", id: "usb-c-hub", name: "Даня" });
-    const pledge = await api({ action: "pledge", id: "fifine-am8t", amount: 30, name: "Петя" });
+    const pledge = await api({
+      action: "pledge",
+      id: "fifine-am8t",
+      amount: 30,
+      name: "Петя",
+    });
 
     await press("wl:release:usb-c-hub");
     assert.deepEqual((await api()).reserved, []);
@@ -232,7 +440,12 @@ describe("telegram webhook", () => {
     await press(`wl:unpledge:fifine-am8t:${pledge.pledgeId}`);
     assert.deepEqual((await api()).pools, []);
 
-    await api({ action: "pledge", id: "fifine-am8t", amount: 30, name: "Петя" });
+    await api({
+      action: "pledge",
+      id: "fifine-am8t",
+      amount: 30,
+      name: "Петя",
+    });
     await press("wl:got:fifine-am8t");
     const state = await api();
     assert.deepEqual(state.got, ["fifine-am8t"]);
@@ -245,17 +458,34 @@ describe("telegram webhook", () => {
   test("prototype keys in callback data are ignored", async () => {
     await press("wl:constructor:usb-c-hub");
     await press("wl:toString:usb-c-hub");
-    const answers = telegramCalls.filter((call) => call.method === "answerCallbackQuery");
-    assert.ok(answers.every((call) => call.body.text === "неизвестное действие"));
+    const answers = telegramCalls.filter(
+      (call) => call.method === "answerCallbackQuery",
+    );
+    assert.ok(
+      answers.every((call) => call.body.text === "неизвестное действие"),
+    );
   });
 
   test("/wishlist lists reservations and pools", async () => {
-    await api({ action: "reserve", id: "usb-c-hub", name: "Даня", contact: "@danya_tg" });
-    await api({ action: "pledge", id: "nuphy-node75", amount: 40, name: "Петя" });
+    await api({
+      action: "reserve",
+      id: "usb-c-hub",
+      name: "Даня",
+      contact: "@danya_tg",
+    });
+    await api({
+      action: "pledge",
+      id: "nuphy-node75",
+      amount: 40,
+      name: "Петя",
+    });
     await hook({ message: { chat: { id: 42 }, text: "/wishlist" } });
     const text = sentMessages().at(-1).body.text;
     assert.match(text, /USB-C hub: <b>Даня<\/b> \(@danya_tg\)/);
-    assert.match(text, /NuPhy Node75 Low-profile: 40 из 119 € \(<b>Петя<\/b> 40 €\)/);
+    assert.match(
+      text,
+      /NuPhy Node75 Low-profile: 40 из 119 € \(<b>Петя<\/b> 40 €\)/,
+    );
     assert.match(text, /VXE Dragonfly R1 Pro: свободно/);
   });
 });

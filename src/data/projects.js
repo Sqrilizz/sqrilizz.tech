@@ -100,8 +100,7 @@ function githubHeaders() {
   return headers;
 }
 
-const GITHUB_CACHE_ENDPOINT =
-  "https://www.sqrilizz.tech/api/github-projects";
+const GITHUB_CACHE_ENDPOINT = "https://www.sqrilizz.tech/api/github-projects";
 
 async function fetchAllGitHubRepos(username) {
   let repos;
@@ -121,8 +120,7 @@ async function fetchAllGitHubRepos(username) {
   }
   const mapped = repos
     .filter(
-      (repo) =>
-        !repo.fork && !PROJECTS_CONFIG.excludeRepos.includes(repo.name),
+      (repo) => !repo.fork && !PROJECTS_CONFIG.excludeRepos.includes(repo.name),
     )
     .map((repo) => ({
       title: repo.name,

@@ -79,12 +79,21 @@ const main = async () => {
     const restored = { ...note, secret: randomUUID() };
     await call(["HSET", NOTES_KEY, field, JSON.stringify(restored)]);
     await call(["ZADD", ORDER_KEY, String(note.id), field]);
-    await call(["HSET", LIKES_KEY, field, String(Number(likes[field] || note.likes || 0))]);
+    await call([
+      "HSET",
+      LIKES_KEY,
+      field,
+      String(Number(likes[field] || note.likes || 0)),
+    ]);
   }
 
   for (const batch of chunk(Object.keys(likes), 50)) {
     if (batch.length) {
-      await call(["HSET", LIKES_KEY, ...batch.flatMap((id) => [id, String(Number(likes[id]) || 0)])]);
+      await call([
+        "HSET",
+        LIKES_KEY,
+        ...batch.flatMap((id) => [id, String(Number(likes[id]) || 0)]),
+      ]);
     }
   }
 

@@ -21,11 +21,31 @@ const ogImageUrl = new URL(ogImage, "https://www.sqrilizz.tech").href;
 const paletteT = createTranslator(lang);
 const homePrefix = lang === "ru" ? "/ru/" : "/";
 const paletteSections = [
-  { label: paletteT("aboutTitle"), href: `${homePrefix}#about`, search: "about обо мне" },
-  { label: paletteT("projectsTitle"), href: `${homePrefix}#projects`, search: "projects проекты repos" },
-  { label: paletteT("setupTitle"), href: `${homePrefix}#setup`, search: "setup hardware software железо софт" },
-  { label: paletteT("guestbook"), href: `${homePrefix}#guestbook`, search: "guestbook stickers заметки стикеры доска" },
-  { label: paletteT("contactTitle"), href: `${homePrefix}#contact`, search: "contact связаться контакты" },
+  {
+    label: paletteT("aboutTitle"),
+    href: `${homePrefix}#about`,
+    search: "about обо мне",
+  },
+  {
+    label: paletteT("projectsTitle"),
+    href: `${homePrefix}#projects`,
+    search: "projects проекты repos",
+  },
+  {
+    label: paletteT("setupTitle"),
+    href: `${homePrefix}#setup`,
+    search: "setup hardware software железо софт",
+  },
+  {
+    label: paletteT("guestbook"),
+    href: `${homePrefix}#guestbook`,
+    search: "guestbook stickers заметки стикеры доска",
+  },
+  {
+    label: paletteT("contactTitle"),
+    href: `${homePrefix}#contact`,
+    search: "contact связаться контакты",
+  },
   {
     label: paletteT("certificatesTitle"),
     href: lang === "ru" ? "/ru/certificates/" : "/certificates/",
@@ -46,7 +66,11 @@ const isHolidaySeason =
 ---
 
 <!doctype html>
-<html lang={lang} class={isHolidaySeason ? "season" : undefined} data-season={isHolidaySeason ? "on" : "off"}>
+<html
+  lang={lang}
+  class={isHolidaySeason ? "season" : undefined}
+  data-season={isHolidaySeason ? "on" : "off"}
+>
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -57,22 +81,31 @@ const isHolidaySeason =
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content={isHolidaySeason ? "#0b1020" : "#09090b"} />
+    <meta
+      name="theme-color"
+      content={isHolidaySeason ? "#0b1020" : "#09090b"}
+    />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {
-      alternatePaths && (
-        <>
-          <link rel="alternate" hreflang="en" href={`${site}${alternatePaths.en}`} />
-          <link rel="alternate" hreflang="ru" href={`${site}${alternatePaths.ru}`} />
-          <link
-            rel="alternate"
-            hreflang="x-default"
-            href={`${site}${alternatePaths.en}`}
-          />
-        </>
-      )
-    }
+    {alternatePaths && (
+      <>
+        <link
+          rel="alternate"
+          hreflang="en"
+          href={`${site}${alternatePaths.en}`}
+        />
+        <link
+          rel="alternate"
+          hreflang="ru"
+          href={`${site}${alternatePaths.ru}`}
+        />
+        <link
+          rel="alternate"
+          hreflang="x-default"
+          href={`${site}${alternatePaths.en}`}
+        />
+      </>
+    )}
     {noindex && <meta name="robots" content="noindex" />}
     <script type="application/ld+json" is:inline>
       {
@@ -99,16 +132,20 @@ const isHolidaySeason =
     </script>
     <link
       rel="preload"
-      href={lang === "ru"
-        ? "/fonts/open-sans-cyrillic.woff2"
-        : "/fonts/open-sans-latin.woff2"}
+      href={
+        lang === "ru"
+          ? "/fonts/open-sans-cyrillic.woff2"
+          : "/fonts/open-sans-latin.woff2"
+      }
       as="font"
       type="font/woff2"
       crossorigin
     />
     <link
       rel="preload"
-      href={lang === "ru" ? "/fonts/lora-cyrillic.woff2" : "/fonts/lora-latin.woff2"}
+      href={
+        lang === "ru" ? "/fonts/lora-cyrillic.woff2" : "/fonts/lora-latin.woff2"
+      }
       as="font"
       type="font/woff2"
       crossorigin
@@ -137,7 +174,11 @@ const isHolidaySeason =
     <meta name="twitter:image" content={ogImageUrl} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <link rel="discord:component-embed" type="application/json" href="https://www.sqrilizz.tech/discord-embed.json" />
+    <link
+      rel="discord:component-embed"
+      type="application/json"
+      href="https://www.sqrilizz.tech/discord-embed.json"
+    />
     <script id="discord:component-embed" type="application/json" is:inline>
       {
         "component": {
@@ -199,17 +240,19 @@ const isHolidaySeason =
     </script>
   </head>
   <body>
-    {
-      icons && (
-        <svg width="0" height="0" class="absolute" aria-hidden="true">
-          <defs>
-            {Object.entries(ICONS).map(([name, icon]) => (
-              <symbol id={`icon-${name}`} viewBox="0 0 24 24" set:html={icon.body} />
-            ))}
-          </defs>
-        </svg>
-      )
-    }
+    {icons && (
+      <svg width="0" height="0" class="absolute" aria-hidden="true">
+        <defs>
+          {Object.entries(ICONS).map(([name, icon]) => (
+            <symbol
+              id={`icon-${name}`}
+              viewBox="0 0 24 24"
+              set:html={icon.body}
+            />
+          ))}
+        </defs>
+      </svg>
+    )}
     <div
       data-command-palette
       hidden
@@ -241,32 +284,32 @@ const isHolidaySeason =
           </button>
         </div>
         <div class="max-h-[50vh] overflow-y-auto p-2">
-          {
-            paletteSections.map((item) => (
-              <a
-                data-cmd-item
-                href={item.href}
-                data-search={item.search}
-                class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm text-zinc-300 transition-colors hover:bg-zinc-800"
-              >
-                <span>{item.label}</span>
-                <span aria-hidden="true" class="text-zinc-600">→</span>
-              </a>
-            ))
-          }
-          {
-            alternatePaths && (
-              <a
-                data-cmd-item
-                href={lang === "ru" ? alternatePaths.en : alternatePaths.ru}
-                data-search="language русский english язык смена"
-                class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm text-zinc-300 transition-colors hover:bg-zinc-800"
-              >
-                <span>{lang === "ru" ? "English" : "Русский"}</span>
-                <span aria-hidden="true" class="text-zinc-600">→</span>
-              </a>
-            )
-          }
+          {paletteSections.map((item) => (
+            <a
+              data-cmd-item
+              href={item.href}
+              data-search={item.search}
+              class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm text-zinc-300 transition-colors hover:bg-zinc-800"
+            >
+              <span>{item.label}</span>
+              <span aria-hidden="true" class="text-zinc-600">
+                →
+              </span>
+            </a>
+          ))}
+          {alternatePaths && (
+            <a
+              data-cmd-item
+              href={lang === "ru" ? alternatePaths.en : alternatePaths.ru}
+              data-search="language русский english язык смена"
+              class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm text-zinc-300 transition-colors hover:bg-zinc-800"
+            >
+              <span>{lang === "ru" ? "English" : "Русский"}</span>
+              <span aria-hidden="true" class="text-zinc-600">
+                →
+              </span>
+            </a>
+          )}
           <button
             type="button"
             data-cmd-item
@@ -291,37 +334,29 @@ const isHolidaySeason =
           >
             <span data-cmd-label>{CONTACT_EMAIL}</span>
           </button>
-          {
-            season && (
-              <button
-                type="button"
-                data-cmd-item
-                data-cmd-action="toggle-season"
-                data-search="winter season theme снег зима тема"
-                class="flex w-full cursor-pointer items-center rounded-lg px-3 py-2.5 text-left text-sm text-zinc-300 transition-colors hover:bg-zinc-800"
-              >
-                <span data-cmd-label>{paletteT("commandSeason")}</span>
-              </button>
-            )
-          }
+          {season && (
+            <button
+              type="button"
+              data-cmd-item
+              data-cmd-action="toggle-season"
+              data-search="winter season theme снег зима тема"
+              class="flex w-full cursor-pointer items-center rounded-lg px-3 py-2.5 text-left text-sm text-zinc-300 transition-colors hover:bg-zinc-800"
+            >
+              <span data-cmd-label>{paletteT("commandSeason")}</span>
+            </button>
+          )}
         </div>
-        <p
-          class="border-t border-zinc-800 px-4 py-2 text-[11px] text-zinc-600"
-        >
+        <p class="border-t border-zinc-800 px-4 py-2 text-[11px] text-zinc-600">
           {paletteT("commandHint")}
         </p>
       </div>
     </div>
 
     <slot />
-    {
-      season && (
-        <script>
-          import "../lib/season.js";
-          import "../lib/reveal.js";
-        </script>
-      )
-    }
+    {season && <script>
+      import "../lib/season.js";
+      import "../lib/reveal.js";
+    </script>}
     <script>
       import "../lib/command-palette.js";
       import "../lib/favicon-anim.js";

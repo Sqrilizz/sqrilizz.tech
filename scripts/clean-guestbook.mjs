@@ -98,7 +98,9 @@ const main = async () => {
     return;
   }
 
-  console.log(`${apply ? "deleting" : "would delete"} ${matched.length} note(s)`);
+  console.log(
+    `${apply ? "deleting" : "would delete"} ${matched.length} note(s)`,
+  );
 
   if (!apply) return;
 

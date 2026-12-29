@@ -72,6 +72,7 @@ const guestbookStrings = t.dictSubset([
   import Guestbook from "./Guestbook.svelte";
 
   document.querySelectorAll("[data-guestbook-island]").forEach((element) => {
+    if (!(element instanceof HTMLElement)) return;
     const mountGuestbook = () => {
       element.replaceChildren();
       mount(Guestbook, {

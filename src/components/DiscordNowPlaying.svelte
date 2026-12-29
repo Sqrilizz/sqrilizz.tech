@@ -28,9 +28,7 @@
   let lines = $state([]);
   let nowTs = $state(Date.now());
 
-  const activeIndex = $derived(
-    activeLyricIndexAt(lines, track?.start, nowTs),
-  );
+  const activeIndex = $derived(activeLyricIndexAt(lines, track?.start, nowTs));
   const activeLine = $derived(lines[activeIndex]?.text || "");
 
   const statusColors = {
@@ -74,7 +72,11 @@
     }
     return Math.max(
       0,
-      Math.min(100, ((nowTs - timestamps.start) / (timestamps.end - timestamps.start)) * 100),
+      Math.min(
+        100,
+        ((nowTs - timestamps.start) / (timestamps.end - timestamps.start)) *
+          100,
+      ),
     );
   }
 
@@ -192,11 +194,14 @@
         switch (data.op) {
           case 1:
             clearHeartbeat();
-            heartbeatInterval = window.setInterval(() => {
-              if (socket?.readyState === WebSocket.OPEN) {
-                socket.send(JSON.stringify({ op: 3 }));
-              }
-            }, Math.max(data.d?.heartbeat_interval || 1000, 1000));
+            heartbeatInterval = window.setInterval(
+              () => {
+                if (socket?.readyState === WebSocket.OPEN) {
+                  socket.send(JSON.stringify({ op: 3 }));
+                }
+              },
+              Math.max(data.d?.heartbeat_interval || 1000, 1000),
+            );
             break;
           case 0:
             if (data.t === "INIT_STATE" || data.t === "PRESENCE_UPDATE") {
@@ -237,7 +242,9 @@
   );
   const firstRow = $derived(Math.max(center - CENTER_ROW, 0));
   const shift = $derived((CENTER_ROW - (center - firstRow)) * ROW_HEIGHT);
-  const visibleLines = $derived(lines.slice(firstRow, firstRow + WINDOW_ROWS + 2));
+  const visibleLines = $derived(
+    lines.slice(firstRow, firstRow + WINDOW_ROWS + 2),
+  );
   const geniusUrl = $derived(
     track
       ? `https://genius.com/search?q=${encodeURIComponent(`${track.song} ${track.artist}`.trim())}`
@@ -259,7 +266,9 @@
 {/snippet}
 
 {#if spotify}
-  <div class="card-in rounded-xl border border-zinc-800/70 bg-zinc-900/40 p-3.5">
+  <div
+    class="card-in rounded-xl border border-zinc-800/70 bg-zinc-900/40 p-3.5"
+  >
     <div class="mb-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         {@html iconSvg("spotify", 16, "text-green-500")}
@@ -283,7 +292,8 @@
         <p class="truncate text-xs text-zinc-400">{spotify.artist}</p>
         {#if spotifyElapsed}
           <p class="mt-0.5 font-mono text-[11px] text-zinc-400">
-            {spotifyElapsed} {strings.elapsed}
+            {spotifyElapsed}
+            {strings.elapsed}
           </p>
         {/if}
         {#if spotifyProgress !== null}
@@ -330,7 +340,8 @@
         {/if}
         {#if activityElapsed}
           <p class="mt-0.5 font-mono text-[11px] text-zinc-400">
-            {activityElapsed} {strings.elapsed}
+            {activityElapsed}
+            {strings.elapsed}
           </p>
         {/if}
         {#if activityProgress !== null}
@@ -345,7 +356,9 @@
     </div>
   </div>
 {:else}
-  <div class="card-in rounded-xl border border-zinc-800/70 bg-zinc-900/40 p-3.5">
+  <div
+    class="card-in rounded-xl border border-zinc-800/70 bg-zinc-900/40 p-3.5"
+  >
     <div class="flex items-center gap-3">
       {@html iconSvg("discord", 18, "text-zinc-500")}
       <span class="flex-1 text-sm text-zinc-400">{strings.nothingPlaying}</span>
@@ -378,14 +391,16 @@
 
     <p class="mt-2 truncate text-center text-xs text-zinc-400">
       {track.song}
-      {#if track.artist}<span class="text-zinc-600"> — {track.artist}</span
-        >{/if}
+      {#if track.artist}<span class="text-zinc-600">
+          — {track.artist}
+        </span>{/if}
     </p>
 
     {#if activeLine}
       <div
         class="relative mt-3 overflow-hidden"
-        style="height: {ROW_HEIGHT * WINDOW_ROWS}px; mask-image: linear-gradient(to bottom, transparent, black 14%, black 86%, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, black 14%, black 86%, transparent)"
+        style="height: {ROW_HEIGHT *
+          WINDOW_ROWS}px; mask-image: linear-gradient(to bottom, transparent, black 14%, black 86%, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, black 14%, black 86%, transparent)"
       >
         <div
           class="transition-transform duration-500 ease-out"

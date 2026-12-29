@@ -149,9 +149,7 @@ function memoryOrderedNotes() {
       ...note,
       likes: Math.max(
         0,
-        Number(
-          memory.likes.get(String(note.id)) ?? note.likes ?? 0,
-        ) || 0,
+        Number(memory.likes.get(String(note.id)) ?? note.likes ?? 0) || 0,
       ),
     }));
 }
@@ -199,11 +197,7 @@ async function ensureMigration() {
               score: Number(note.id),
               member: field,
             }),
-            kv.hsetnx(
-              LIKES_KEY,
-              field,
-              Math.max(0, Number(note.likes) || 0),
-            ),
+            kv.hsetnx(LIKES_KEY, field, Math.max(0, Number(note.likes) || 0)),
           ]);
         }),
       );
@@ -219,10 +213,7 @@ async function getLikeCount(id, fallback = 0) {
     const value = await kv.hget(LIKES_KEY, field);
     return Math.max(0, Number(value ?? fallback) || 0);
   } catch {
-    return Math.max(
-      0,
-      Number(memory.likes.get(field) ?? fallback) || 0,
-    );
+    return Math.max(0, Number(memory.likes.get(field) ?? fallback) || 0);
   }
 }
 
@@ -269,10 +260,7 @@ async function listNotes() {
       if (!note) continue;
 
       const storedLikes = likeCounts[id];
-      note.likes = Math.max(
-        0,
-        Number(storedLikes ?? note.likes ?? 0) || 0,
-      );
+      note.likes = Math.max(0, Number(storedLikes ?? note.likes ?? 0) || 0);
       notes.push(note);
     }
 
@@ -359,10 +347,7 @@ async function addLike(noteId, actor) {
     }
 
     return {
-      likes: Math.max(
-        0,
-        Number(memory.likes.get(field) ?? fallback) || 0,
-      ),
+      likes: Math.max(0, Number(memory.likes.get(field) ?? fallback) || 0),
     };
   }
 }
@@ -395,10 +380,7 @@ async function removeLike(noteId, actor) {
     }
 
     return {
-      likes: Math.max(
-        0,
-        Number(memory.likes.get(field) ?? fallback) || 0,
-      ),
+      likes: Math.max(0, Number(memory.likes.get(field) ?? fallback) || 0),
     };
   }
 }
@@ -682,11 +664,18 @@ export default async function handler(request) {
       });
     }
 
-    if (body.honeypot || looksLikeToken(body.name) || looksLikeToken(body.text)) {
+    if (
+      body.honeypot ||
+      looksLikeToken(body.name) ||
+      looksLikeToken(body.text)
+    ) {
       return trollResponse(400, request.url);
     }
 
-    if (isSpam(body.name, body.text) || containsBannedContent(body.name, body.text)) {
+    if (
+      isSpam(body.name, body.text) ||
+      containsBannedContent(body.name, body.text)
+    ) {
       return Response.json(
         { success: false, error: "Content not allowed" },
         { status: 400 },
@@ -714,10 +703,14 @@ export default async function handler(request) {
     const normalizedText = body.text.trim().toLowerCase().replace(/\s+/g, " ");
     if (normalizedText.length >= 12) {
       try {
-        const fresh = await kv.set(`guestbook:text:${await hashKey(normalizedText)}`, "1", {
-          nx: true,
-          ex: 3600,
-        });
+        const fresh = await kv.set(
+          `guestbook:text:${await hashKey(normalizedText)}`,
+          "1",
+          {
+            nx: true,
+            ex: 3600,
+          },
+        );
         if (!fresh) {
           return trollResponse(429, request.url);
         }
@@ -738,9 +731,7 @@ export default async function handler(request) {
         : Array.from(crypto.getRandomValues(new Uint8Array(16)))
             .map((byte) => byte.toString(16).padStart(2, "0"))
             .join("");
-    const color = ALLOWED_COLORS.includes(body.color)
-      ? body.color
-      : "yellow";
+    const color = ALLOWED_COLORS.includes(body.color) ? body.color : "yellow";
     const x = clamp(
       Number.isFinite(Number(body.x))
         ? Math.round(Number(body.x))

@@ -110,7 +110,9 @@ const isHolidaySeason =
       isHolidaySeason ? "season" : undefined,
     ]}
   >
-    <a href="#main-content" class="skip-link">{t("skipToContent")}</a>
+    <a href="#main-content" class="skip-link">
+      {t("skipToContent")}
+    </a>
 
     <main
       id="main-content"
@@ -130,9 +132,7 @@ const isHolidaySeason =
 
         <div class="mt-8 flex items-end justify-between gap-4">
           <div>
-            <h1
-              class="text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] text-white md:text-[52px]"
-            >
+            <h1 class="text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] text-white md:text-[52px]">
               {t("wishlistTitle")}
             </h1>
             <p class="mt-3 max-w-md text-sm leading-relaxed text-zinc-400">
@@ -150,9 +150,7 @@ const isHolidaySeason =
             {t("wishlistCount", { count: openCount })}
           </span>
         </div>
-        <div
-          class="mt-6 flex items-start gap-3 rounded-lg border border-zinc-800/70 bg-zinc-900/40 px-4 py-3"
-        >
+        <div class="mt-6 flex items-start gap-3 rounded-lg border border-zinc-800/70 bg-zinc-900/40 px-4 py-3">
           <Icon name="lock" size={14} class="mt-0.5 shrink-0 text-zinc-500" />
           <p class="text-xs leading-relaxed text-zinc-400">
             {t("wishlistNote")}
@@ -161,132 +159,132 @@ const isHolidaySeason =
       </div>
 
       <ul data-wishlist-list class="mt-8 space-y-3">
-        {
-          items.map((item, index) => (
-            <li
-              data-wish={item.got ? undefined : item.id}
-              data-price={item.price}
-              data-pooled={item.pool && item.price !== undefined ? "" : undefined}
-              class:list={[
-                "reveal rounded-xl border border-zinc-800/70 bg-zinc-900/40 p-4 transition-colors sm:p-5",
-                !item.got && "hover:border-zinc-700/80",
-              ]}
-              style={`--reveal-delay:${index * 50}ms`}
+        {items.map((item, index) => (
+          <li
+            data-wish={item.got ? undefined : item.id}
+            data-price={item.price}
+            data-pooled={item.pool && item.price !== undefined ? "" : undefined}
+            class:list={[
+              "reveal rounded-xl border border-zinc-800/70 bg-zinc-900/40 p-4 transition-colors sm:p-5",
+              !item.got && "hover:border-zinc-700/80",
+            ]}
+            style={`--reveal-delay:${index * 50}ms`}
+          >
+            <div
+              data-body
+              class:list={["flex gap-4", item.got && "opacity-50"]}
             >
-              <div
-                data-body
-                class:list={["flex gap-4", item.got && "opacity-50"]}
-              >
-                {item.image ? (
-                  <img
-                    src={item.image}
-                    alt=""
-                    loading="lazy"
-                    width="80"
-                    height="80"
-                    class="h-20 w-20 shrink-0 rounded-lg border border-zinc-800 bg-zinc-800 object-cover"
-                  />
-                ) : (
-                  <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900">
-                    <Icon name="gift" size={20} class="text-zinc-600" />
+              {item.image ? (
+                <img
+                  src={item.image}
+                  alt=""
+                  loading="lazy"
+                  width="80"
+                  height="80"
+                  class="h-20 w-20 shrink-0 rounded-lg border border-zinc-800 bg-zinc-800 object-cover"
+                />
+              ) : (
+                <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900">
+                  <Icon name="gift" size={20} class="text-zinc-600" />
+                </div>
+              )}
+
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span
+                    class:list={[
+                      "inline-flex h-5 items-center rounded-md border px-1.5 text-[11px]",
+                      priorityStyles[item.priority],
+                    ]}
+                  >
+                    {t(`wishlistPriority_${item.priority}`)}
+                  </span>
+                  {item.price !== undefined && (
+                    <span class="font-mono text-xs text-zinc-500">
+                      ~{priceFormat.format(item.price)}
+                    </span>
+                  )}
+                </div>
+
+                <h2
+                  data-title
+                  class:list={[
+                    "mt-2 text-lg font-semibold tracking-[-0.01em] text-white",
+                    item.got && "line-through decoration-zinc-500",
+                  ]}
+                >
+                  {item.title}
+                </h2>
+                {item.note && (
+                  <p class="mt-1 text-sm leading-relaxed text-zinc-400">
+                    {item.note[lang] ?? item.note.en}
+                  </p>
+                )}
+
+                {item.pool && !item.got && (
+                  <div data-pool hidden class="mt-3 max-w-sm">
+                    <div class="h-1.5 overflow-hidden rounded-full bg-zinc-800">
+                      <div
+                        data-pool-bar
+                        class="h-full w-0 rounded-full bg-emerald-300/70 transition-[width] duration-500"
+                      />
+                    </div>
+                    <p data-pool-text class="mt-1.5 text-xs text-zinc-400" />
                   </div>
                 )}
 
-                <div class="min-w-0 flex-1">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span
-                      class:list={[
-                        "inline-flex h-5 items-center rounded-md border px-1.5 text-[11px]",
-                        priorityStyles[item.priority],
-                      ]}
-                    >
-                      {t(`wishlistPriority_${item.priority}`)}
+                <div class="mt-4 flex flex-wrap items-center gap-2">
+                  {item.got ? (
+                    <span class="inline-flex items-center gap-1.5 text-xs text-zinc-400">
+                      <Icon name="circle-check-big" size={13} />
+                      {t("wishlistGot")}
                     </span>
-                    {item.price !== undefined && (
-                      <span class="font-mono text-xs text-zinc-500">
-                        ~{priceFormat.format(item.price)}
-                      </span>
-                    )}
-                  </div>
-
-                  <h2
-                    data-title
-                    class:list={[
-                      "mt-2 text-lg font-semibold tracking-[-0.01em] text-white",
-                      item.got && "line-through decoration-zinc-500",
-                    ]}
-                  >
-                    {item.title}
-                  </h2>
-                  {item.note && (
-                    <p class="mt-1 text-sm leading-relaxed text-zinc-400">
-                      {item.note[lang] ?? item.note.en}
-                    </p>
-                  )}
-
-                  {item.pool && !item.got && (
-                    <div data-pool hidden class="mt-3 max-w-sm">
-                      <div class="h-1.5 overflow-hidden rounded-full bg-zinc-800">
-                        <div
-                          data-pool-bar
-                          class="h-full w-0 rounded-full bg-emerald-300/70 transition-[width] duration-500"
-                        />
-                      </div>
-                      <p data-pool-text class="mt-1.5 text-xs text-zinc-400" />
-                    </div>
-                  )}
-
-                  <div class="mt-4 flex flex-wrap items-center gap-2">
-                    {item.got ? (
-                      <span class="inline-flex items-center gap-1.5 text-xs text-zinc-400">
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        data-reserve
+                        disabled
+                        class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-zinc-600 bg-zinc-100/95 px-3 text-xs font-medium text-zinc-950 transition-colors hover:bg-white disabled:cursor-default disabled:border-zinc-800 disabled:bg-zinc-900 disabled:text-zinc-500 [&[hidden]]:hidden"
+                      >
+                        <Icon name="gift" size={12} />
+                        <span data-label>{t("wishlistReserve")}</span>
+                      </button>
+                      {item.pool && (
+                        <button
+                          type="button"
+                          data-chip
+                          disabled
+                          class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-950/60 px-3 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white disabled:cursor-default disabled:border-zinc-800 disabled:text-zinc-500 [&[hidden]]:hidden"
+                        >
+                          <Icon name="plus" size={12} />
+                          <span data-chip-label>{t("wishlistChipIn")}</span>
+                        </button>
+                      )}
+                      <span
+                        data-got
+                        hidden
+                        class="inline-flex items-center gap-1.5 text-xs text-zinc-400 [&[hidden]]:hidden"
+                      >
                         <Icon name="circle-check-big" size={13} />
                         {t("wishlistGot")}
                       </span>
-                    ) : (
-                      <>
-                        <button
-                          type="button"
-                          data-reserve
-                          disabled
-                          class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-zinc-600 bg-zinc-100/95 px-3 text-xs font-medium text-zinc-950 transition-colors hover:bg-white disabled:cursor-default disabled:border-zinc-800 disabled:bg-zinc-900 disabled:text-zinc-500 [&[hidden]]:hidden"
-                        >
-                          <Icon name="gift" size={12} />
-                          <span data-label>{t("wishlistReserve")}</span>
-                        </button>
-                        {item.pool && (
-                          <button
-                            type="button"
-                            data-chip
-                            disabled
-                            class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-950/60 px-3 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white disabled:cursor-default disabled:border-zinc-800 disabled:text-zinc-500 [&[hidden]]:hidden"
-                          >
-                            <Icon name="plus" size={12} />
-                            <span data-chip-label>{t("wishlistChipIn")}</span>
-                          </button>
-                        )}
-                        <span
-                          data-got
-                          hidden
-                          class="inline-flex items-center gap-1.5 text-xs text-zinc-400 [&[hidden]]:hidden"
-                        >
-                          <Icon name="circle-check-big" size={13} />
-                          {t("wishlistGot")}
-                        </span>
-                      </>
-                    )}
-                    {item.url && (
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-950/60 px-3 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white"
-                      >
-                        {t("wishlistView")}
-                        <Icon name="external-link" size={12} />
-                      </a>
-                    )}
-                  </div>
-                  {!item.got && (
+                    </>
+                  )}
+                  {item.url && (
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-950/60 px-3 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white"
+                    >
+                      {t("wishlistView")}
+                      <Icon name="external-link" size={12} />
+                    </a>
+                  )}
+                </div>
+                {!item.got && (
+                  <>
                     <form
                       data-form
                       hidden
@@ -294,7 +292,11 @@ const isHolidaySeason =
                       class="mt-4 space-y-2 rounded-lg border border-zinc-800 bg-zinc-950/40 p-3"
                     >
                       {item.pool && (
-                        <label data-amount-field hidden class="block [&[hidden]]:hidden">
+                        <label
+                          data-amount-field
+                          hidden
+                          class="block [&[hidden]]:hidden"
+                        >
                           <span class="sr-only">{t("wishlistFormAmount")}</span>
                           <input
                             name="amount"
@@ -346,7 +348,9 @@ const isHolidaySeason =
                           class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-zinc-600 bg-zinc-100/95 px-3 text-xs font-medium text-zinc-950 transition-colors hover:bg-white disabled:cursor-default disabled:opacity-60"
                         >
                           <Icon name="gift" size={12} />
-                          <span data-submit-label>{t("wishlistFormSubmit")}</span>
+                          <span data-submit-label>
+                            {t("wishlistFormSubmit")}
+                          </span>
                         </button>
                         <button
                           type="button"
@@ -364,9 +368,15 @@ const isHolidaySeason =
                     >
                       <p class="text-xs font-medium text-emerald-200">
                         <span data-howto-title>{t("wishlistMine")}</span>
-                        <span class="font-normal text-emerald-200/70" data-expires />
+                        <span
+                          class="font-normal text-emerald-200/70"
+                          data-expires
+                        />
                       </p>
-                      <p data-howto-text class="mt-1 text-xs leading-relaxed text-zinc-400">
+                      <p
+                        data-howto-text
+                        class="mt-1 text-xs leading-relaxed text-zinc-400"
+                      >
                         {t("wishlistHowto")}
                       </p>
                       <div class="mt-3 flex flex-wrap items-center gap-2">
@@ -379,7 +389,8 @@ const isHolidaySeason =
                         >
                           {t("wishlistPaypal")}
                           <span data-paypal-amount class="font-mono">
-                            {item.price !== undefined && `~${priceFormat.format(item.price)}`}
+                            {item.price !== undefined &&
+                              `~${priceFormat.format(item.price)}`}
                           </span>
                         </a>
                         <a
@@ -388,8 +399,7 @@ const isHolidaySeason =
                           rel="noopener noreferrer"
                           class={secondaryButton}
                         >
-                          <Icon name="telegram" size={12} />
-                          @{TELEGRAM_USERNAME}
+                          <Icon name="telegram" size={12} />@{TELEGRAM_USERNAME}
                         </a>
                         <a
                           href={`https://discord.com/users/${DISCORD_USER_ID}`}
@@ -415,12 +425,12 @@ const isHolidaySeason =
                       aria-live="polite"
                       class="mt-2 text-xs text-red-300/90 empty:hidden"
                     />
-                  )}
-                </div>
+                  </>
+                )}
               </div>
-            </li>
-          ))
-        }
+            </div>
+          </li>
+        ))}
       </ul>
     </main>
 

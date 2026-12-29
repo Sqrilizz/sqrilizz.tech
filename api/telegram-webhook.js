@@ -77,7 +77,8 @@ const ACTIONS = {
 
 async function handleCallback(query) {
   const [scope, action, id, pledgeId] = String(query.data || "").split(":");
-  const known = scope === "wl" && Object.hasOwn(ACTIONS, action) && wishById(id);
+  const known =
+    scope === "wl" && Object.hasOwn(ACTIONS, action) && wishById(id);
 
   if (!known) {
     await telegram("answerCallbackQuery", {

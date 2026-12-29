@@ -17,14 +17,14 @@ migrated from the React version (preserved on the `react-final` branch).
 Static-first: hero, about text, projects, setup, certificates, contact and
 footer are plain Astro → HTML at build time. JavaScript ships only for:
 
-| Chunk | Why |
-| --- | --- |
-| Svelte runtime + `DiscordNowPlaying` (~58 KB) | Lanyard WebSocket presence, Spotify, synced lyrics |
-| Svelte runtime (shared) + `Guestbook` (~26 KB, `client:visible`) | sticker board, composer, drag, toasts |
-| `livebits.js` (~4 KB) | age, Tallinn time, weather, copy-discord, visitor counter, console greeting |
-| `season.js` (shared chunk) | winter theme toggle + snowfall canvas |
-| `projects-enhance.js` (shared chunk) | search / filter / sort / list-carousel toggle over server-rendered cards |
-| hero script (~1 KB) | avatar + status dot from the same `discord-update` event |
+| Chunk                                                            | Why                                                                         |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Svelte runtime + `DiscordNowPlaying` (~58 KB)                    | Lanyard WebSocket presence, Spotify, synced lyrics                          |
+| Svelte runtime (shared) + `Guestbook` (~26 KB, `client:visible`) | sticker board, composer, drag, toasts                                       |
+| `livebits.js` (~4 KB)                                            | age, Tallinn time, weather, copy-discord, visitor counter, console greeting |
+| `season.js` (shared chunk)                                       | winter theme toggle + snowfall canvas                                       |
+| `projects-enhance.js` (shared chunk)                             | search / filter / sort / list-carousel toggle over server-rendered cards    |
+| hero script (~1 KB)                                              | avatar + status dot from the same `discord-update` event                    |
 
 For comparison the React build shipped a single ~455 KB JS bundle.
 
@@ -139,7 +139,9 @@ curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
 handlers against an in-process fake of the Upstash REST API
 (`tests/helpers/fake-kv.js`), with Telegram calls captured by a stubbed
 `fetch`. Nothing touches real KV or Telegram. `npm run verify` runs the
-tests, the build and the bundle budget check.
+Prettier check, `astro check`, the tests, the build and the bundle budget
+check; the same command runs in GitHub Actions on every push and pull
+request.
 
 ## Icon sprite
 
@@ -155,6 +157,9 @@ npm install
 npm run dev      # astro dev on :4321, /api/* proxied locally
 LOCAL_KV=1 npm run dev   # same, but /api/* reads .env.local and hits production KV/Blob
 npm test
+npm run check    # astro check
+npm run format   # prettier --write .
+npm run verify   # format check, astro check, tests, build, bundle budget
 npm run build
 npm run preview
 ```

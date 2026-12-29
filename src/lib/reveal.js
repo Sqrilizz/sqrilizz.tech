@@ -2,8 +2,7 @@ const revealElements = document.querySelectorAll(".reveal");
 
 if (revealElements.length > 0) {
   const supportsScrollTimeline =
-    typeof CSS !== "undefined" &&
-    CSS.supports?.("animation-timeline: view()");
+    typeof CSS !== "undefined" && CSS.supports?.("animation-timeline: view()");
 
   if (!supportsScrollTimeline) {
     document.documentElement.classList.add("reveal-io");

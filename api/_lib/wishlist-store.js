@@ -81,7 +81,9 @@ export async function getReservation(id) {
 }
 
 export async function getPledge(id, pledgeId) {
-  const record = parseRecord(await kv.hget(PLEDGES_KEY, pledgeField(id, pledgeId)));
+  const record = parseRecord(
+    await kv.hget(PLEDGES_KEY, pledgeField(id, pledgeId)),
+  );
   if (!record || record.expiresAt <= Date.now()) return null;
   return record;
 }

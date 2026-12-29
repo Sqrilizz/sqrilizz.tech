@@ -216,14 +216,12 @@ export function normalizeNote(note, index, storedPositions = {}) {
   return {
     ...note,
     x: clamp(
-      custom?.x ??
-        (typeof note.x === "number" ? note.x : fallback.x),
+      custom?.x ?? (typeof note.x === "number" ? note.x : fallback.x),
       2,
       92,
     ),
     y: clamp(
-      custom?.y ??
-        (typeof note.y === "number" ? note.y : fallback.y),
+      custom?.y ?? (typeof note.y === "number" ? note.y : fallback.y),
       2,
       94,
     ),

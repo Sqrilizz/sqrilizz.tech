@@ -95,9 +95,12 @@ if (root) {
   const fill = (template, vars) =>
     template.replace(/\{\{(\w+)\}\}/g, (match, key) => vars[key] ?? match);
   const plural = (key, count) =>
-    fill(strings[`${key}_${pluralRules.select(count)}`] ?? strings[`${key}_other`], {
-      count,
-    });
+    fill(
+      strings[`${key}_${pluralRules.select(count)}`] ?? strings[`${key}_other`],
+      {
+        count,
+      },
+    );
   const money = (amount) => priceFormat.format(amount);
   const errorText = (error) =>
     strings[ERROR_KEYS[error.message] || "wishlistErrorUnavailable"];
@@ -107,7 +110,9 @@ if (root) {
     const [month, day] = birthday.dataset.birthday.split("-").map(Number);
     const days = daysUntil(month, day);
     birthday.textContent =
-      days === 0 ? strings.wishlistBirthdayToday : plural("wishlistBirthday", days);
+      days === 0
+        ? strings.wishlistBirthdayToday
+        : plural("wishlistBirthday", days);
   }
 
   const list = root.querySelector("[data-wishlist-list]");
@@ -154,7 +159,9 @@ if (root) {
     card.poolBox.hidden = hidden || card.pool.count === 0;
     const percent = Math.min(100, (card.pool.pledged / card.price) * 100);
     card.poolBar.style.width = `${percent}%`;
-    const names = card.pool.names.length ? ` (${card.pool.names.join(", ")})` : "";
+    const names = card.pool.names.length
+      ? ` (${card.pool.names.join(", ")})`
+      : "";
     card.poolText.textContent = `${fill(strings.wishlistPoolProgress, {
       pledged: money(card.pool.pledged),
       price: money(card.price),
@@ -230,7 +237,11 @@ if (root) {
         ? card.paypal.dataset.paypal
         : `${card.paypal.dataset.paypal}/${payAmount}EUR`;
     card.paypalAmount.textContent =
-      payAmount === null ? "" : pledged ? money(payAmount) : `~${money(payAmount)}`;
+      payAmount === null
+        ? ""
+        : pledged
+          ? money(payAmount)
+          : `~${money(payAmount)}`;
     card.expires.textContent = expiresAt
       ? ` · ${fill(strings.wishlistHowtoUntil, { date: dateFormat.format(expiresAt) })}`
       : "";
@@ -263,7 +274,8 @@ if (root) {
           expiresAt: own.expiresAt,
           message,
         });
-      } else if (own) render(id, "mine", { expiresAt: entry.expiresAt, message });
+      } else if (own)
+        render(id, "mine", { expiresAt: entry.expiresAt, message });
       else if (entry) render(id, "taken", { name: entry.name, message });
       else render(id, "free", { message });
     }
@@ -277,9 +289,12 @@ if (root) {
     if (countLabel) {
       const open = [...cards.keys()].filter((id) => !gotIds.has(id)).length;
       const key = `wishlistCount_${pluralRules.select(open)}`;
-      countLabel.textContent = fill(strings[key] ?? strings.wishlistCount_other, {
-        count: open,
-      });
+      countLabel.textContent = fill(
+        strings[key] ?? strings.wishlistCount_other,
+        {
+          count: open,
+        },
+      );
     }
   }
 
@@ -318,7 +333,10 @@ if (root) {
     } catch (error) {
       const message = errorText(error);
       if (FORM_ERRORS.has(error.message)) render(id, "form", { message });
-      else await refresh({ [id]: message }).catch(() => render(id, "free", { message }));
+      else
+        await refresh({ [id]: message }).catch(() =>
+          render(id, "free", { message }),
+        );
       return;
     }
 
@@ -326,11 +344,20 @@ if (root) {
     writeMine({
       ...readMine(),
       [id]: pledging
-        ? { kind: "pledge", pledgeId: result.pledgeId, secret, expiresAt, amount: result.amount }
+        ? {
+            kind: "pledge",
+            pledgeId: result.pledgeId,
+            secret,
+            expiresAt,
+            amount: result.amount,
+          }
         : { secret, expiresAt },
     });
     await refresh().catch(() =>
-      render(id, pledging ? "pledged" : "mine", { expiresAt, amount: result.amount }),
+      render(id, pledging ? "pledged" : "mine", {
+        expiresAt,
+        amount: result.amount,
+      }),
     );
   }
 
@@ -341,7 +368,12 @@ if (root) {
     try {
       await post(
         pledged
-          ? { action: "unpledge", id, pledgeId: own.pledgeId, secret: own.secret }
+          ? {
+              action: "unpledge",
+              id,
+              pledgeId: own.pledgeId,
+              secret: own.secret,
+            }
           : { action: "release", id, secret: secretOf(own) },
       );
     } catch (error) {
@@ -361,7 +393,10 @@ if (root) {
     const card = cards.get(id);
     card.mode = mode;
     render(id, "form");
-    (mode === "pledge" ? card.form.elements.amount : card.form.elements.name).focus();
+    (mode === "pledge"
+      ? card.form.elements.amount
+      : card.form.elements.name
+    ).focus();
   }
 
   for (const [id, card] of cards) {

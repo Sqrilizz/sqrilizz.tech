@@ -172,22 +172,20 @@ if (listWrap && viewToggle) {
     });
   });
 
-  document
-    .querySelectorAll("[data-clear-filters]")
-    .forEach((button) => {
-      button.addEventListener("click", () => {
-        query = "";
-        if (searchInput) searchInput.value = "";
-        language = "all";
-        document
-          .querySelectorAll("[data-language-filter]")
-          .forEach((entry) =>
-            setPressed(entry, entry.dataset.languageFilter === "all"),
-          );
-        applyFilters();
-        syncUrl();
-      });
+  document.querySelectorAll("[data-clear-filters]").forEach((button) => {
+    button.addEventListener("click", () => {
+      query = "";
+      if (searchInput) searchInput.value = "";
+      language = "all";
+      document
+        .querySelectorAll("[data-language-filter]")
+        .forEach((entry) =>
+          setPressed(entry, entry.dataset.languageFilter === "all"),
+        );
+      applyFilters();
+      syncUrl();
     });
+  });
 
   viewToggle.addEventListener("click", () => {
     viewMode = viewMode === "carousel" ? "list" : "carousel";

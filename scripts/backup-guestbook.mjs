@@ -2,9 +2,7 @@ const secret = process.env.CRON_SECRET;
 const base = process.env.BACKUP_URL || "https://www.sqrilizz.tech/api/backup";
 
 if (!secret) {
-  console.error(
-    "CRON_SECRET is missing. Run: npx vercel env pull .env.local",
-  );
+  console.error("CRON_SECRET is missing. Run: npx vercel env pull .env.local");
   process.exit(1);
 }
 

@@ -9,9 +9,12 @@ async function enableAnalytics() {
 
 if (import.meta.env.PROD) {
   if (window.requestIdleCallback) {
-    window.requestIdleCallback(() => {
-      enableAnalytics().catch(() => {});
-    }, { timeout: 5000 });
+    window.requestIdleCallback(
+      () => {
+        enableAnalytics().catch(() => {});
+      },
+      { timeout: 5000 },
+    );
   } else {
     window.setTimeout(() => {
       enableAnalytics().catch(() => {});

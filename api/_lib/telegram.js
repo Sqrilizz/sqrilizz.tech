@@ -24,7 +24,9 @@ export async function telegram(method, payload) {
   );
   const data = await response.json().catch(() => null);
   if (!response.ok || data?.ok !== true) {
-    throw new Error(`telegram ${method} failed: ${data?.description || response.status}`);
+    throw new Error(
+      `telegram ${method} failed: ${data?.description || response.status}`,
+    );
   }
   return data.result;
 }

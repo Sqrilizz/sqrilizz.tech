@@ -80,8 +80,7 @@ if (overlay && input) {
 
   document.addEventListener("keydown", (event) => {
     const isPaletteShortcut =
-      (event.metaKey || event.ctrlKey) &&
-      event.key.toLowerCase() === "k";
+      (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
     if (isPaletteShortcut) {
       event.preventDefault();
       if (isOpen()) {
@@ -132,7 +131,9 @@ if (overlay && input) {
     if (event.target === event.currentTarget) closePalette();
   });
 
-  overlay.querySelector("[data-cmd-close]")?.addEventListener("click", closePalette);
+  overlay
+    .querySelector("[data-cmd-close]")
+    ?.addEventListener("click", closePalette);
 
   document.querySelectorAll("[data-command-open]").forEach((button) => {
     button.addEventListener("click", openPalette);

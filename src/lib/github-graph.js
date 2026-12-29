@@ -64,11 +64,13 @@ function getMostActiveRepository(commits) {
   });
 
   return (
-    [...repositories.entries()].sort(
-      ([, first], [, second]) =>
-        second.count - first.count ||
-        second.latestTimestamp - first.latestTimestamp,
-    )[0]?.[0]?.toLowerCase() || null
+    [...repositories.entries()]
+      .sort(
+        ([, first], [, second]) =>
+          second.count - first.count ||
+          second.latestTimestamp - first.latestTimestamp,
+      )[0]?.[0]
+      ?.toLowerCase() || null
   );
 }
 
@@ -410,7 +412,6 @@ function initGraph(graphElement) {
   const snake = createSnake(graphElement);
   const initial = collectCells(gridElement);
   snake.setCells(initial.cells, initial.cols, initial.rows);
-
 }
 
 if (container) {

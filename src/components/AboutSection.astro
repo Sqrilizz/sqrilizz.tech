@@ -29,9 +29,7 @@ const discordStrings = t.dictSubset([
 
 <section id="about" class="py-20 px-6">
   <div class="max-w-3xl mx-auto">
-    <h2
-      class="reveal text-[30px] font-semibold text-white mb-8"
-    >
+    <h2 class="reveal text-[30px] font-semibold text-white mb-8">
       {t("aboutTitle")}
     </h2>
 
@@ -51,19 +49,18 @@ const discordStrings = t.dictSubset([
 
         <p class="mt-4 text-sm leading-[1.95] text-zinc-400">
           {t("aboutStackA")}
-          <Chip icon="rust" iconColor="#E2714A">Rust</Chip>
-          {" "}
-          <Chip icon="elixir" iconColor="#8E6DA8" hint={t("elixirHint")}
-            >Elixir</Chip
-          >
+          <Chip icon="rust" iconColor="#E2714A">
+            Rust
+          </Chip>{" "}
+          <Chip icon="elixir" iconColor="#8E6DA8" hint={t("elixirHint")}>
+            Elixir
+          </Chip>
           {t("aboutStackB")}
         </p>
 
         <p class="mt-4 text-sm leading-[1.95] text-zinc-400">
           {t("aboutP3")}
-          <span
-            class="group relative cursor-help underline decoration-zinc-500 decoration-dotted underline-offset-4 transition-colors hover:text-zinc-100 hover:decoration-zinc-300"
-          >
+          <span class="group relative cursor-help underline decoration-zinc-500 decoration-dotted underline-offset-4 transition-colors hover:text-zinc-100 hover:decoration-zinc-300">
             {t("aboutWorkClaim")}
             <span
               aria-hidden="true"
@@ -76,18 +73,14 @@ const discordStrings = t.dictSubset([
         </p>
 
         <div class="mt-5">
-          <span
-            class="group relative inline-flex cursor-help items-center gap-1.5 font-mono text-[11px] text-zinc-400"
-          >
+          <span class="group relative inline-flex cursor-help items-center gap-1.5 font-mono text-[11px] text-zinc-400">
             <span>
-              <span data-age-value data-birth={birthDate}
-                >{ageYears.toFixed(2)}</span
-              >{" "}
+              <span data-age-value data-birth={birthDate}>
+                {ageYears.toFixed(2)}
+              </span>{" "}
               {t("yearsAlive")}
             </span>
-            <span
-              class="pointer-events-none absolute bottom-full left-0 mb-2 whitespace-nowrap rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 font-sans text-[11px] text-zinc-300 opacity-0 shadow-xl transition-opacity group-hover:opacity-100"
-            >
+            <span class="pointer-events-none absolute bottom-full left-0 mb-2 whitespace-nowrap rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 font-sans text-[11px] text-zinc-300 opacity-0 shadow-xl transition-opacity group-hover:opacity-100">
               July 9, 2011
             </span>
           </span>
@@ -96,16 +89,11 @@ const discordStrings = t.dictSubset([
 
       <div class="reveal md:col-span-2" style="--reveal-delay:80ms">
         <div class="mb-2.5 flex items-center gap-2">
-          <span
-            class="text-xs font-medium text-zinc-400"
-          >
+          <span class="text-xs font-medium text-zinc-400">
             {t("currentlyDoing")}
           </span>
         </div>
-        <div
-          data-discord-island
-          data-props={JSON.stringify(discordStrings)}
-        >
+        <div data-discord-island data-props={JSON.stringify(discordStrings)}>
           <DiscordNowPlaying strings={discordStrings} />
         </div>
       </div>
@@ -118,6 +106,7 @@ const discordStrings = t.dictSubset([
   import DiscordNowPlaying from "./DiscordNowPlaying.svelte";
 
   document.querySelectorAll("[data-discord-island]").forEach((element) => {
+    if (!(element instanceof HTMLElement)) return;
     element.replaceChildren();
     mount(DiscordNowPlaying, {
       target: element,

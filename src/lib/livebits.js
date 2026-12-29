@@ -12,7 +12,8 @@ printConsoleGreeting();
 function updateAges() {
   document.querySelectorAll("[data-age-value]").forEach((element) => {
     const birth = new Date(`${element.dataset.birth}T00:00:00+02:00`);
-    const years = (Date.now() - birth.getTime()) / (1000 * 60 * 60 * 24 * 365.25);
+    const years =
+      (Date.now() - birth.getTime()) / (1000 * 60 * 60 * 24 * 365.25);
     element.textContent = years.toFixed(2);
   });
 }
@@ -25,11 +26,9 @@ const tallinnFormatter = new Intl.DateTimeFormat("en-GB", {
 
 function updateTallinnTimes() {
   const time = tallinnFormatter.format(new Date());
-  document
-    .querySelectorAll("[data-tallinn-time]")
-    .forEach((element) => {
-      element.textContent = time;
-    });
+  document.querySelectorAll("[data-tallinn-time]").forEach((element) => {
+    element.textContent = time;
+  });
 }
 
 updateAges();

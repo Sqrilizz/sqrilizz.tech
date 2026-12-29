@@ -161,8 +161,7 @@
   async function toggleLike(noteId) {
     const previousLiked = likedIds;
     const currentlyLiked = previousLiked.includes(noteId);
-    const previousLikes =
-      notes.find((note) => note.id === noteId)?.likes || 0;
+    const previousLikes = notes.find((note) => note.id === noteId)?.likes || 0;
 
     applyLiked(
       currentlyLiked
@@ -174,10 +173,7 @@
       note.id === noteId
         ? {
             ...note,
-            likes: Math.max(
-              0,
-              (note.likes || 0) + (currentlyLiked ? -1 : 1),
-            ),
+            likes: Math.max(0, (note.likes || 0) + (currentlyLiked ? -1 : 1)),
           }
         : note,
     );
@@ -238,7 +234,8 @@
 
   function onNotePointerMove(event) {
     if (!dragState || !boardElement) return;
-    const dxPercent = ((event.clientX - dragState.startX) / dragState.boardWidth) * 100;
+    const dxPercent =
+      ((event.clientX - dragState.startX) / dragState.boardWidth) * 100;
     const dyPercent =
       ((event.clientY - dragState.startY) / dragState.boardHeight) * 100;
     const maxX = Math.max(
@@ -532,9 +529,7 @@
     <div class="mb-5 flex items-center justify-between gap-3">
       <div class="min-w-0">
         <div class="flex items-center gap-2">
-          <h2
-            class="text-[30px] font-semibold text-white"
-          >
+          <h2 class="text-[30px] font-semibold text-white">
             {strings.guestbook}
           </h2>
           {#if !loading && !loadError}
@@ -641,15 +636,16 @@
           {@const isLiked = likedIds.includes(note.id)}
           {@const canDrag = isDesktop && isMine}
           <article
-            style="{isDesktop
+            style={isDesktop
               ? `position:absolute;left:${note.x}%;top:${note.y}%;rotate:${note.rotation}deg;z-index:${draggingId === note.id ? 70 : visibleNotes.length - index}`
-              : 'rotate:0deg'}"
+              : "rotate:0deg"}
             class="note-pop note-card group/note {isDesktop
               ? 'w-52'
               : 'w-full'} rounded-md border p-3.5 shadow-[0_8px_20px_rgba(0,0,0,0.35)] transition-shadow select-none sm:p-4 {theme.bg} {theme.border} {theme.text} {canDrag
               ? 'cursor-grab active:cursor-grabbing hover:shadow-[0_12px_28px_rgba(0,0,0,0.5)]'
-              : 'cursor-default'} {canDrag ? 'note-draggable' : ''} {draggingId ===
-            note.id
+              : 'cursor-default'} {canDrag
+              ? 'note-draggable'
+              : ''} {draggingId === note.id
               ? 'scale-[1.05] note-dragging'
               : ''}"
             title={canDrag ? strings.guestbookDragHint : undefined}
@@ -722,7 +718,9 @@
                     ? 'font-semibold text-rose-600'
                     : 'text-black/60 hover:text-black'}"
                 >
-                  <span class={isLiked ? "heart-pop inline-flex" : "inline-flex"}>
+                  <span
+                    class={isLiked ? "heart-pop inline-flex" : "inline-flex"}
+                  >
                     {@html isLiked
                       ? iconSvg("heart", 11, "text-rose-500").replace(
                           'fill="none"',
@@ -732,9 +730,9 @@
                   </span>
                   <span class="font-mono text-[11px]">{note.likes || 0}</span>
                 </button>
-                <span class="min-w-0 flex-1 truncate font-semibold"
-                  >{note.name}</span
-                >
+                <span class="min-w-0 flex-1 truncate font-semibold">
+                  {note.name}
+                </span>
                 {#if note.editedAt}
                   <span
                     class="shrink-0 opacity-50"
@@ -844,9 +842,7 @@
             </div>
 
             <div>
-              <span
-                class="mb-1.5 block text-xs font-medium text-zinc-400"
-              >
+              <span class="mb-1.5 block text-xs font-medium text-zinc-400">
                 {strings.guestbookColorLabel}
               </span>
               <div
@@ -920,9 +916,7 @@
             <div
               class="rounded-lg border p-2.5 {composerTheme.bg} {composerTheme.border} {composerTheme.text}"
             >
-              <p
-                class="mb-1 text-xs font-medium opacity-50"
-              >
+              <p class="mb-1 text-xs font-medium opacity-50">
                 {composer.note
                   ? strings.guestbookEditTitle
                   : strings.guestbookNewTitle}
@@ -989,10 +983,7 @@
         class="modal-in w-full max-w-sm overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 shadow-2xl"
       >
         <div class="p-5">
-          <h3
-            id="delete-note-title"
-            class="text-sm font-medium text-white"
-          >
+          <h3 id="delete-note-title" class="text-sm font-medium text-white">
             {strings.guestbookDeleteTitle}
           </h3>
           <p

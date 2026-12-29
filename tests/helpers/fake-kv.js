@@ -9,20 +9,25 @@ export function startFakeKv() {
   };
 
   const commands = {
-    GET: ([key]) => (typeof store.get(key) === "string" ? store.get(key) : null),
+    GET: ([key]) =>
+      typeof store.get(key) === "string" ? store.get(key) : null,
     SET: ([key, value, ...options]) => {
       const flags = options.map((option) => String(option).toUpperCase());
       if (flags.includes("NX") && store.has(key)) return null;
       store.set(key, String(value));
       const ex = flags.indexOf("EX");
       if (ex !== -1) {
-        const timer = setTimeout(() => store.delete(key), Number(options[ex + 1]) * 1000);
+        const timer = setTimeout(
+          () => store.delete(key),
+          Number(options[ex + 1]) * 1000,
+        );
         timer.unref();
         timers.add(timer);
       }
       return "OK";
     },
-    DEL: (keys) => keys.reduce((count, key) => count + (store.delete(key) ? 1 : 0), 0),
+    DEL: (keys) =>
+      keys.reduce((count, key) => count + (store.delete(key) ? 1 : 0), 0),
     INCR: ([key]) => {
       const value = Number(store.get(key) || 0) + 1;
       store.set(key, String(value));
@@ -30,8 +35,10 @@ export function startFakeKv() {
     },
     EXPIRE: () => 1,
     HGET: ([key, field]) => store.get(key)?.get?.(field) ?? null,
-    HGETALL: ([key]) => (store.get(key) instanceof Map ? [...store.get(key)].flat() : []),
-    HKEYS: ([key]) => (store.get(key) instanceof Map ? [...store.get(key).keys()] : []),
+    HGETALL: ([key]) =>
+      store.get(key) instanceof Map ? [...store.get(key)].flat() : [],
+    HKEYS: ([key]) =>
+      store.get(key) instanceof Map ? [...store.get(key).keys()] : [],
     HSET: ([key, ...pairs]) => {
       const target = hash(key);
       let added = 0;
@@ -50,7 +57,10 @@ export function startFakeKv() {
     HDEL: ([key, ...fields]) => {
       const target = store.get(key);
       if (!(target instanceof Map)) return 0;
-      return fields.reduce((count, field) => count + (target.delete(field) ? 1 : 0), 0);
+      return fields.reduce(
+        (count, field) => count + (target.delete(field) ? 1 : 0),
+        0,
+      );
     },
   };
 
@@ -75,7 +85,9 @@ export function startFakeKv() {
     request.on("end", () => {
       const base64 = request.headers["upstash-encoding"] === "base64";
       const parsed = JSON.parse(body);
-      const pipeline = request.url.startsWith("/pipeline") || request.url.startsWith("/multi-exec");
+      const pipeline =
+        request.url.startsWith("/pipeline") ||
+        request.url.startsWith("/multi-exec");
       try {
         const result = pipeline
           ? parsed.map((command) => ({ result: encode(run(command), base64) }))

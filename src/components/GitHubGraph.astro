@@ -12,7 +12,6 @@ function cellClass(count) {
   if (count <= 10) return "bg-emerald-500/70";
   return "bg-emerald-400/80";
 }
-
 ---
 
 <div
@@ -33,20 +32,18 @@ function cellClass(count) {
       <span class="text-emerald-400 font-medium">{thisWeek}</span>{" "}
       {t("contribution", { count: thisWeek })} {t("thisWeek")}
     </span>
-    {
-      topRepo && (
-        <a
-          href={topRepo.html_url}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="text-zinc-500 hover:text-zinc-300 transition-colors"
-        >
-          {t("topRepo")}:{" "}
-          <span class="text-emerald-400 font-medium">{topRepo.name}</span>{" "}
-          ★{topRepo.stargazers_count}
-        </a>
-      )
-    }
+    {topRepo && (
+      <a
+        href={topRepo.html_url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-zinc-500 hover:text-zinc-300 transition-colors"
+      >
+        {t("topRepo")}:{" "}
+        <span class="text-emerald-400 font-medium">{topRepo.name}</span> ★
+        {topRepo.stargazers_count}
+      </a>
+    )}
   </div>
 
   <div class="flex flex-col sm:flex-row gap-4 items-start">
@@ -54,64 +51,51 @@ function cellClass(count) {
       data-graph-grid
       class="flex gap-[3px] flex-shrink-0 overflow-x-auto max-w-full pb-1"
     >
-      {
-        weeks.map((week, col) => (
-          <div class="flex flex-col gap-[3px]">
-            {week.map((cell, row) => (
-              <div
-                data-snake-cell
-                data-col={col}
-                data-row={row}
-                data-tip-count={cell.date ? cell.count : undefined}
-                data-tip-date={cell.date || undefined}
-                class={`h-[14px] w-[14px] rounded-[2px] transition-colors duration-150 ${cell.date ? "cursor-pointer" : ""} ${cellClass(cell.count)}`}
-              />
-            ))}
-          </div>
-        ))
-      }
+      {weeks.map((week, col) => (
+        <div class="flex flex-col gap-[3px]">
+          {week.map((cell, row) => (
+            <div
+              data-snake-cell
+              data-col={col}
+              data-row={row}
+              data-tip-count={cell.date ? cell.count : undefined}
+              data-tip-date={cell.date || undefined}
+              class={`h-[14px] w-[14px] rounded-[2px] transition-colors duration-150 ${cell.date ? "cursor-pointer" : ""} ${cellClass(cell.count)}`}
+            />
+          ))}
+        </div>
+      ))}
     </div>
 
-    <div
-      data-commit-feed
-      class="space-y-1.5 min-w-0 flex-1 pt-0.5 w-full"
-    >
-      {
-        commits.slice(0, 4).map((commit) => (
-          <div
-            data-commit-item
-            class="flex items-center gap-2 text-[11px]"
+    <div data-commit-feed class="space-y-1.5 min-w-0 flex-1 pt-0.5 w-full">
+      {commits.slice(0, 4).map((commit) => (
+        <div data-commit-item class="flex items-center gap-2 text-[11px]">
+          <span class="flex w-3 flex-shrink-0 justify-center text-zinc-600">
+            <Icon name="arrow-up" size={11} />
+          </span>
+          <span class="text-zinc-300 truncate max-w-[200px] sm:max-w-[240px]">
+            {commit.message}
+          </span>
+          <a
+            href={commit.url || `https://github.com/Sqrilizz/${commit.repo}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-zinc-500 hover:text-emerald-400 transition-colors flex-shrink-0"
           >
-            <span
-              class="flex w-3 flex-shrink-0 justify-center text-zinc-600"
-            >
-              <Icon name="arrow-up" size={11} />
-            </span>
-            <span class="text-zinc-300 truncate max-w-[200px] sm:max-w-[240px]">
-              {commit.message}
-            </span>
-            <a
-              href={commit.url || `https://github.com/Sqrilizz/${commit.repo}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-zinc-500 hover:text-emerald-400 transition-colors flex-shrink-0"
-            >
-              · {commit.repo}
-            </a>
-            <span class="text-zinc-600 ml-auto flex-shrink-0">
-              {timeAgo(commit.date, lang)}
-            </span>
-          </div>
-        ))
-      }
+            · {commit.repo}
+          </a>
+          <span class="text-zinc-600 ml-auto flex-shrink-0">
+            {timeAgo(commit.date, lang)}
+          </span>
+        </div>
+      ))}
     </div>
   </div>
 
   <div
     data-graph-tooltip
     class="hidden fixed z-50 px-3 py-1.5 rounded-md bg-zinc-900 border border-zinc-700/50 text-xs shadow-xl pointer-events-none whitespace-nowrap"
-  >
-  </div>
+  ></div>
 </div>
 
 <script>

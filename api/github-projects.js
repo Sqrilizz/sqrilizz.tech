@@ -67,9 +67,13 @@ export default async function handler() {
     }));
 
     try {
-      await kv.set(CACHE_KEY, { at: Date.now(), data: compact }, {
-        ex: CACHE_TTL_SECONDS,
-      });
+      await kv.set(
+        CACHE_KEY,
+        { at: Date.now(), data: compact },
+        {
+          ex: CACHE_TTL_SECONDS,
+        },
+      );
     } catch {}
 
     return respond(compact, 200, { "X-Cache": "miss" });

@@ -78,7 +78,9 @@ function parseSynced(raw) {
   const lines = [];
 
   raw.split("\n").forEach((row) => {
-    const stamps = [...row.matchAll(/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g)];
+    const stamps = [
+      ...row.matchAll(/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g),
+    ];
     if (!stamps.length) return;
 
     const text = row.replace(/\[[^\]]*\]/g, "").trim();
@@ -106,7 +108,8 @@ function pickResult(results, song, artist) {
     results
       .map((item) => {
         const trackMatch = wantTrack && normalize(item.trackName) === wantTrack;
-        const artistMatch = wantArtist && normalize(item.artistName) === wantArtist;
+        const artistMatch =
+          wantArtist && normalize(item.artistName) === wantArtist;
         return {
           item,
           trackMatch,

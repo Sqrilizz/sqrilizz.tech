@@ -16,7 +16,9 @@ function loadScript() {
     const existing = document.querySelector("script[data-turnstile]");
     if (existing) {
       existing.addEventListener("load", () => resolve());
-      existing.addEventListener("error", () => reject(new Error("Turnstile failed to load")));
+      existing.addEventListener("error", () =>
+        reject(new Error("Turnstile failed to load")),
+      );
       return;
     }
 

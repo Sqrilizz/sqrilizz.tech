@@ -9,10 +9,7 @@ import ContactSection from "./ContactSection.astro";
 import Footer from "./Footer.astro";
 import { createTranslator } from "../lib/i18n.js";
 import { fetchAllProjects } from "../data/projects.js";
-import {
-  fetchContributionGraph,
-  fetchRecentCommits,
-} from "../data/github.js";
+import { fetchContributionGraph, fetchRecentCommits } from "../data/github.js";
 
 const { lang } = Astro.props;
 const t = createTranslator(lang);
@@ -42,13 +39,11 @@ const [projects, commits, graph] = await Promise.all([
       isHolidaySeason ? "season" : undefined,
     ]}
   >
-    <a href="#main-content" class="skip-link">{t("skipToContent")}</a>
+    <a href="#main-content" class="skip-link">
+      {t("skipToContent")}
+    </a>
 
-    <main
-      id="main-content"
-      tabindex={-1}
-      class="relative z-10 outline-none"
-    >
+    <main id="main-content" tabindex={-1} class="relative z-10 outline-none">
       <HeroSection lang={lang} t={t} graph={graph} commits={commits} />
       <AboutSection lang={lang} t={t} />
       <ProjectsSection

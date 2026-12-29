@@ -32,7 +32,9 @@ function localApiPlugin() {
         );
       }
       for (const [route, modulePath] of Object.entries(LOCAL_API_MODULES)) {
-        const { default: handler } = await import(new URL(modulePath, import.meta.url).href);
+        const { default: handler } = await import(
+          new URL(modulePath, import.meta.url).href
+        );
         server.middlewares.use(route, async (req, res) => {
           try {
             const protocol = req.socket?.encrypted ? "https" : "http";
@@ -44,7 +46,9 @@ function localApiPlugin() {
             const chunks = [];
             for await (const chunk of req) chunks.push(chunk);
             const rawBody =
-              chunks.length > 0 ? Buffer.concat(chunks).toString("utf-8") : null;
+              chunks.length > 0
+                ? Buffer.concat(chunks).toString("utf-8")
+                : null;
 
             const webReq = new Request(url.toString(), {
               method: req.method,
@@ -62,7 +66,10 @@ function localApiPlugin() {
             res.statusCode = 500;
             res.setHeader("Content-Type", "application/json");
             res.end(
-              JSON.stringify({ success: false, error: "Internal server error" }),
+              JSON.stringify({
+                success: false,
+                error: "Internal server error",
+              }),
             );
           }
         });

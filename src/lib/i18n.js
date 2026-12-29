@@ -22,7 +22,8 @@ export function createTranslator(lang) {
     );
   }
 
-  t.raw = (key) => dictionary[key] ?? (lang === "ru" ? en[key] : undefined) ?? key;
+  t.raw = (key) =>
+    dictionary[key] ?? (lang === "ru" ? en[key] : undefined) ?? key;
   t.dictSubset = (keys) => {
     const subset = {};
     for (const key of keys) subset[key] = dictionary[key] ?? en[key];
@@ -34,5 +35,7 @@ export function createTranslator(lang) {
 
 export function getRoles(lang) {
   const roles = (dictionaries[lang] || dictionaries.en).roles;
-  return Array.isArray(roles) && roles.length > 0 ? roles : dictionaries.en.roles;
+  return Array.isArray(roles) && roles.length > 0
+    ? roles
+    : dictionaries.en.roles;
 }
