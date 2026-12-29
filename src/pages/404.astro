@@ -3,7 +3,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { createTranslator } from "../lib/i18n.js";
 
 const t = createTranslator("en");
-const SECTIONS = ["about", "projects", "setup", "guestbook", "contact"];
 const QUIPS = ["notFoundQuip1", "notFoundQuip2", "notFoundQuip3"];
 const quipIndex = Math.floor(Math.random() * QUIPS.length);
 ---

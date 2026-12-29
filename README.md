@@ -139,9 +139,9 @@ curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
 handlers against an in-process fake of the Upstash REST API
 (`tests/helpers/fake-kv.js`), with Telegram calls captured by a stubbed
 `fetch`. Nothing touches real KV or Telegram. `npm run verify` runs the
-Prettier check, `astro check`, the tests, the build and the bundle budget
-check; the same command runs in GitHub Actions on every push and pull
-request.
+Prettier check, ESLint, `astro check`, the tests, the build and the bundle
+budget check; the same command runs in GitHub Actions on every push and
+pull request.
 
 ## Icon sprite
 
@@ -157,9 +157,10 @@ npm install
 npm run dev      # astro dev on :4321, /api/* proxied locally
 LOCAL_KV=1 npm run dev   # same, but /api/* reads .env.local and hits production KV/Blob
 npm test
+npm run lint     # eslint .
 npm run check    # astro check
 npm run format   # prettier --write .
-npm run verify   # format check, astro check, tests, build, bundle budget
+npm run verify   # format check, lint, astro check, tests, build, bundle budget
 npm run build
 npm run preview
 ```

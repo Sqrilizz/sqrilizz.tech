@@ -229,9 +229,7 @@ const socialButtonClass =
   };
 
   const dot = document.getElementById("hero-discord-dot");
-  const avatarImg = document.getElementById(
-    "hero-avatar",
-  ) as HTMLImageElement | null;
+  const avatarImage = document.getElementById("hero-avatar");
   const avatarFallback = document.getElementById("hero-avatar-fallback");
 
   function applyPresence(presence) {
@@ -243,25 +241,29 @@ const socialButtonClass =
       dot.setAttribute("aria-label", label);
       dot.title = label;
     }
-    if (presence.discord_user && avatarImg && avatarFallback) {
+    if (
+      presence.discord_user &&
+      avatarImage instanceof HTMLImageElement &&
+      avatarFallback
+    ) {
       const url =
         getDiscordAvatarUrl(presence.discord_user, 128) ||
         getDefaultDiscordAvatarUrl(presence.discord_user, 128);
       if (url) {
-        avatarImg.src = url;
-        avatarImg.classList.remove("hidden");
+        avatarImage.src = url;
+        avatarImage.classList.remove("hidden");
         avatarFallback.classList.add("hidden");
       }
     }
   }
 
-  avatarImg?.addEventListener("error", () => {
-    avatarImg.classList.add("hidden");
+  avatarImage?.addEventListener("error", () => {
+    avatarImage.classList.add("hidden");
     avatarFallback?.classList.remove("hidden");
   });
 
   window.addEventListener("discord-update", (event) => {
-    applyPresence((event as CustomEvent).detail);
+    if (event instanceof CustomEvent) applyPresence(event.detail);
   });
 
   fetch("https://api.lanyard.rest/v1/users/1401591841115078862")
