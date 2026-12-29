@@ -90,6 +90,7 @@ plain link; no i18n JS ships. `localStorage` keys used by the React version
 ```bash
 npm install
 npm run dev      # astro dev on :4321, /api/* proxied locally
+LOCAL_KV=1 npm run dev   # same, but /api/* reads .env.local and hits production KV/Blob
 npm run build    # prebuild fetches the Godot web build if PLAY_BUILD_URL set
 npm run preview
 ```

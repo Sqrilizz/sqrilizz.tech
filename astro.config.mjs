@@ -1,25 +1,35 @@
 import { defineConfig } from "astro/config";
 import svelte from "@astrojs/svelte";
 import sitemap from "@astrojs/sitemap";
-import guestbookHandler from "./api/guestbook.js";
-import visitorHandler from "./api/visitor.js";
-import notFoundHandler from "./api/not-found.js";
-import githubProjectsHandler from "./api/github-projects.js";
-import githubCommitsHandler from "./api/github-commits.js";
+import { loadEnv } from "vite";
 
-const LOCAL_API_HANDLERS = {
-  "/api/guestbook": guestbookHandler,
-  "/api/visitor": visitorHandler,
-  "/api/not-found": notFoundHandler,
-  "/api/github-projects": githubProjectsHandler,
-  "/api/github-commits": githubCommitsHandler,
+const LOCAL_API_MODULES = {
+  "/api/guestbook": "./api/guestbook.js",
+  "/api/visitor": "./api/visitor.js",
+  "/api/not-found": "./api/not-found.js",
+  "/api/github-projects": "./api/github-projects.js",
+  "/api/github-commits": "./api/github-commits.js",
 };
+
+function loadServerEnv(mode) {
+  const env = loadEnv(mode, process.cwd(), "");
+  for (const [key, value] of Object.entries(env)) {
+    if (process.env[key] === undefined) process.env[key] = value;
+  }
+}
 
 function localApiPlugin() {
   return {
     name: "local-api",
-    configureServer(server) {
-      for (const [route, handler] of Object.entries(LOCAL_API_HANDLERS)) {
+    async configureServer(server) {
+      if (process.env.LOCAL_KV === "1") {
+        loadServerEnv(server.config.mode);
+        server.config.logger.info(
+          "[local-api] LOCAL_KV=1: /api/* uses .env.local and production KV/Blob",
+        );
+      }
+      for (const [route, modulePath] of Object.entries(LOCAL_API_MODULES)) {
+        const { default: handler } = await import(new URL(modulePath, import.meta.url).href);
         server.middlewares.use(route, async (req, res) => {
           try {
             const protocol = req.socket?.encrypted ? "https" : "http";
