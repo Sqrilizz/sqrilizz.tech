@@ -7,18 +7,15 @@
     getActivityImageUrl,
     getMainActivity,
   } from "../lib/discord.js";
-  import {
-    activeLyricIndexAt,
-    loadSyncedLyrics,
-    pickTrack,
-  } from "../lib/music.js";
+  import { loadSyncedLyrics, lyricStateAt, pickTrack } from "../lib/music.js";
   import { iconSvg } from "../lib/client-icons.js";
 
   let { strings } = $props();
 
-  const ROW_HEIGHT = 34;
+  const ROW_HEIGHT = 38;
   const WINDOW_ROWS = 5;
   const CENTER_ROW = 2;
+  const CLOCK_TICK_MS = 100;
 
   let status = $state("offline");
   let activity = $state(null);
@@ -28,8 +25,49 @@
   let lines = $state([]);
   let nowTs = $state(Date.now());
 
-  const activeIndex = $derived(activeLyricIndexAt(lines, track?.start, nowTs));
-  const activeLine = $derived(lines[activeIndex]?.text || "");
+  const lyricState = $derived(
+    lyricStateAt(lines, track?.start, nowTs, track?.end),
+  );
+  const activeIndex = $derived(lyricState.index);
+  const lyricProgress = $derived(lyricState.progress);
+  const activeLine = $derived(lyricState.line?.text || "");
+
+  const activeWords = $derived.by(() => {
+    const words = activeLine ? activeLine.split(/\s+/).filter(Boolean) : [];
+    const total =
+      words.reduce((sum, word) => sum + word.length, 0) +
+      Math.max(words.length - 1, 0);
+    if (!total) return [];
+
+    let cursor = 0;
+    return words.map((text, index) => {
+      const start = cursor / total;
+      cursor += text.length;
+      const end = cursor / total;
+      if (index < words.length - 1) cursor += 1;
+      return { text, start, end, index };
+    });
+  });
+
+  const activeWordViews = $derived.by(() => {
+    if (!activeWords.length) return [];
+    let ballIndex = activeWords.findIndex((word) => lyricProgress < word.end);
+    if (ballIndex === -1) ballIndex = activeWords.length - 1;
+
+    return activeWords.map((word) => {
+      const span = word.end - word.start;
+      const fill =
+        span > 0
+          ? Math.max(0, Math.min(1, (lyricProgress - word.start) / span))
+          : 1;
+      return {
+        ...word,
+        clip: `inset(0 ${(1 - fill) * 100}% 0 0)`,
+        ball: word.index === ballIndex,
+        ballLeft: `calc(${fill * 100}% - 3px)`,
+      };
+    });
+  });
 
   const statusColors = {
     online: "bg-emerald-400",
@@ -141,7 +179,7 @@
   onMount(() => {
     const clock = window.setInterval(() => {
       nowTs = Date.now();
-    }, 1000);
+    }, CLOCK_TICK_MS);
 
     let socket = null;
     let heartbeatInterval = null;
@@ -367,7 +405,7 @@
   </div>
 {/if}
 
-{#if track && (track.music || activeLine)}
+{#if track && (track.music || lines.length > 0)}
   <div
     class="card-in mt-3 rounded-xl border border-zinc-800/70 bg-zinc-900/40 p-3.5"
   >
@@ -396,29 +434,56 @@
         </span>{/if}
     </p>
 
-    {#if activeLine}
+    {#if lines.length > 0}
       <div
         class="relative mt-3 overflow-hidden"
         style="height: {ROW_HEIGHT *
           WINDOW_ROWS}px; mask-image: linear-gradient(to bottom, transparent, black 14%, black 86%, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, black 14%, black 86%, transparent)"
       >
         <div
-          class="transition-transform duration-500 ease-out"
+          class="transition-transform duration-500 ease-out motion-reduce:transition-none"
           style="transform: translateY({shift}px)"
         >
           {#each visibleLines as entry, position (entry.t + "-" + (firstRow + position))}
             {@const distance = Math.abs(firstRow + position - center)}
-            <p
-              style="height: {ROW_HEIGHT}px"
-              class="line-clamp-2 text-center text-[13px] leading-[17px] transition-all duration-500 motion-reduce:transition-none {distance ===
-              0
-                ? 'font-medium text-zinc-100'
-                : distance === 1
-                  ? 'text-zinc-500'
-                  : 'text-zinc-700 blur-[1px]'}"
-            >
-              {entry.text}
-            </p>
+            {#if distance === 0 && activeLine}
+              <div
+                style="height: {ROW_HEIGHT}px"
+                class="flex flex-wrap content-center items-center justify-center gap-x-[0.28em] overflow-hidden text-center text-[13px] font-medium leading-[17px]"
+              >
+                <span class="sr-only">{activeLine}</span>
+                {#each activeWordViews as word (word.index)}
+                  <span class="relative inline-block" aria-hidden="true">
+                    <span class="text-zinc-500">{word.text}</span>
+                    <span
+                      class="absolute inset-0 text-zinc-100 transition-[clip-path] duration-100 ease-linear motion-reduce:transition-none"
+                      style="clip-path: {word.clip}"
+                    >
+                      {word.text}
+                    </span>
+                    {#if word.ball}
+                      <span
+                        aria-hidden="true"
+                        class="lyric-ball absolute -bottom-px h-1.5 w-1.5 rounded-full bg-zinc-100 shadow-[0_0_8px_rgba(244,244,245,0.8)]"
+                        style="left: {word.ballLeft}"
+                      ></span>
+                    {/if}
+                  </span>
+                {/each}
+              </div>
+            {:else}
+              <p
+                style="height: {ROW_HEIGHT}px"
+                class="line-clamp-2 text-center text-[13px] leading-[17px] transition-all duration-500 motion-reduce:transition-none {distance ===
+                0
+                  ? 'font-medium text-zinc-100'
+                  : distance === 1
+                    ? 'text-zinc-500'
+                    : 'text-zinc-700 blur-[1px]'}"
+              >
+                {entry.text}
+              </p>
+            {/if}
           {/each}
         </div>
       </div>

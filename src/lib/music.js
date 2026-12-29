@@ -18,6 +18,7 @@ export function pickTrack(presence) {
       song: presence.spotify.song,
       artist: presence.spotify.artist,
       start: presence.spotify.timestamps?.start,
+      end: presence.spotify.timestamps?.end,
       source: "Spotify",
       music: true,
     };
@@ -38,6 +39,7 @@ export function pickTrack(presence) {
     song,
     artist: cleanArtist(activity.state || ""),
     start: activity.timestamps?.start,
+    end: activity.timestamps?.end,
     source: activity.name,
     music: Boolean(musicActivity),
   };
@@ -74,8 +76,8 @@ function writeCache(key, synced) {
   } catch {}
 }
 
-function parseSynced(raw) {
-  const lines = [];
+export function parseSyncedLyrics(raw) {
+  const entries = [];
 
   raw.split("\n").forEach((row) => {
     const stamps = [
@@ -83,19 +85,39 @@ function parseSynced(raw) {
     ];
     if (!stamps.length) return;
 
-    const text = row.replace(/\[[^\]]*\]/g, "").trim();
-    if (!text) return;
+    const text = row
+      .replace(/\[[^\]]*\]/g, "")
+      .replace(/<[^>]*>/g, "")
+      .trim();
 
     stamps.forEach((stamp) => {
       const fraction = stamp[3] ? Number(`0.${stamp[3]}`) : 0;
-      lines.push({
-        t: Number(stamp[1]) * 60 + Number(stamp[2]) + fraction,
+      const seconds = Number(stamp[1]) * 60 + Number(stamp[2]) + fraction;
+      entries.push({
+        t: Math.round(seconds * 1000) / 1000,
         text,
       });
     });
   });
 
-  return lines.sort((a, b) => a.t - b.t);
+  entries.sort((a, b) => a.t - b.t);
+  const lines = [];
+
+  for (let index = 0; index < entries.length; index += 1) {
+    const entry = entries[index];
+    if (!entry.text) continue;
+
+    const next = entries
+      .slice(index + 1)
+      .find((candidate) => candidate.t > entry.t);
+    lines.push({
+      t: entry.t,
+      end: next ? next.t : null,
+      text: entry.text,
+    });
+  }
+
+  return lines;
 }
 
 function pickResult(results, song, artist) {
@@ -159,7 +181,7 @@ export async function loadSyncedLyrics(track, signal) {
 
   const key = `${normalize(artist)}:${normalize(song)}`;
   const cached = readCache(key);
-  if (cached) return parseSynced(cached);
+  if (cached) return parseSyncedLyrics(cached);
   if (hasMissCache(key)) return [];
 
   const result = await fetchLyrics({ song, artist }, signal);
@@ -169,16 +191,31 @@ export async function loadSyncedLyrics(track, signal) {
     return [];
   }
   writeCache(key, synced);
-  return parseSynced(synced);
+  return parseSyncedLyrics(synced);
 }
 
-export function activeLyricIndexAt(lines, start, now = Date.now()) {
-  if (!lines.length || !start) return -1;
-  const elapsed = (now - start) / 1000 + 0.4;
-  let current = -1;
-  for (let i = 0; i < lines.length; i += 1) {
-    if (lines[i].t > elapsed) break;
-    current = i;
+export const LYRIC_LEAD_SECONDS = 0.15;
+
+export function lyricStateAt(lines, start, now = Date.now(), trackEnd = null) {
+  if (!lines.length || !start) {
+    return { index: -1, line: null, progress: 0 };
   }
-  return current;
+
+  const elapsed = (now - start) / 1000 + LYRIC_LEAD_SECONDS;
+  let index = -1;
+  for (let cursor = 0; cursor < lines.length; cursor += 1) {
+    if (lines[cursor].t > elapsed) break;
+    index = cursor;
+  }
+  if (index < 0) return { index: -1, line: null, progress: 0 };
+
+  const line = lines[index];
+  const nextTime =
+    line.end ??
+    lines[index + 1]?.t ??
+    (trackEnd ? (trackEnd - start) / 1000 : line.t + 4);
+  const span = nextTime > line.t ? nextTime - line.t : 1;
+  const progress = Math.max(0, Math.min(1, (elapsed - line.t) / span));
+
+  return { index, line, progress };
 }

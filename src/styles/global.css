@@ -397,3 +397,24 @@ html.reveal-io .reveal.in {
   background-color: #27272a;
   color: #fafafa;
 }
+
+.lyric-ball {
+  transition: left 100ms linear;
+  animation: lyric-ball 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes lyric-ball {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lyric-ball {
+    transition: none;
+    animation: none;
+  }
+}
