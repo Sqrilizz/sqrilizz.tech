@@ -11,6 +11,17 @@ document.addEventListener(
   true,
 );
 
+for (const track of document.querySelectorAll("[data-marquee]")) {
+  const copies = [...track.children].map((card) => {
+    const copy = card.cloneNode(true);
+    copy.setAttribute("aria-hidden", "true");
+    copy.tabIndex = -1;
+    return copy;
+  });
+  track.append(...copies);
+  track.classList.add(`animate-marquee-${track.dataset.marquee}`);
+}
+
 const ACTIVE_CLASSES = ["border-zinc-600", "bg-zinc-800", "text-zinc-100"];
 const INACTIVE_CLASSES = ["border-zinc-800", "text-zinc-400"];
 const VIEW_STORAGE_KEY = "projects_view_mode";

@@ -197,28 +197,22 @@ function chipClass(active) {
 
           <div data-projects-carousel>
             <div class="overflow-hidden mb-3 [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)] w-full">
-              <div class="flex w-max gap-3 animate-marquee-left hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]">
-                {[...row1, ...row1].map((project, index) => (
-                  <ProjectCard
-                    project={project}
-                    t={t}
-                    lang={lang}
-                    variant="card"
-                    decorative={index >= row1.length}
-                  />
+              <div
+                data-marquee="left"
+                class="flex w-max gap-3 hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]"
+              >
+                {row1.map((project) => (
+                  <ProjectCard project={project} t={t} lang={lang} variant="card" />
                 ))}
               </div>
             </div>
             <div class="overflow-hidden mb-3 [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)] w-full">
-              <div class="flex w-max gap-3 animate-marquee-right hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]">
-                {[...row2, ...row2].map((project, index) => (
-                  <ProjectCard
-                    project={project}
-                    t={t}
-                    lang={lang}
-                    variant="card"
-                    decorative={index >= row2.length}
-                  />
+              <div
+                data-marquee="right"
+                class="flex w-max gap-3 hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]"
+              >
+                {row2.map((project) => (
+                  <ProjectCard project={project} t={t} lang={lang} variant="card" />
                 ))}
               </div>
             </div>

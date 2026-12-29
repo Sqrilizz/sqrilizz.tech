@@ -93,7 +93,7 @@ const langIcons = {
   Zig: "zig",
 };
 
-const { project, t, lang = "en", variant = "list", decorative = false } =
+const { project, t, lang = "en", variant = "list" } =
   Astro.props;
 const searchText = [
   project.title,
@@ -118,8 +118,6 @@ const searchText = [
           : undefined
       }
       data-project-variant="card"
-      aria-hidden={decorative || undefined}
-      tabindex={decorative ? -1 : undefined}
       class:list={[
         "group flex-shrink-0 w-72 rounded-xl border p-4 transition duration-200 hover:-translate-y-0.5 hover:border-zinc-700 hover:bg-zinc-900/60 focus-visible:border-zinc-500",
         project.isNowBuilding
