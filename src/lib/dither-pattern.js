@@ -55,13 +55,13 @@ export function ditherGrid(seedText, cols, rows) {
         Math.sin((u * 2.6 + v * 1.4 + phase) * Math.PI),
       );
       let value =
-        -0.01 +
-        0.48 * Math.pow(v, 1.9) +
-        0.42 * crest * Math.pow(v, 0.85) +
-        0.12 * ridge * (0.2 + 0.8 * v) +
-        0.06 * ripple * v +
-        0.09 * glint * (1 - 0.45 * v);
-      value += (bayer - 0.5) * 0.36 + (noise - 0.5) * 0.1;
+        -0.02 +
+        0.38 * Math.pow(v, 2) +
+        0.3 * crest * v +
+        0.1 * ridge * (0.2 + 0.8 * v) +
+        0.05 * ripple * v +
+        0.07 * glint * (1 - 0.45 * v);
+      value += (bayer - 0.5) * 0.3 + (noise - 0.5) * 0.08;
       value = Math.max(0, Math.min(0.999, value));
 
       cells[y * cols + x] = Math.floor(value * DITHER_PALETTE.length);
