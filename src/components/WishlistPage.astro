@@ -83,6 +83,10 @@ const clientStrings = t.dictSubset([
   "wishlistBirthday_many",
   "wishlistBirthday_other",
   "wishlistBirthdayToday",
+  "wishlistCount_one",
+  "wishlistCount_few",
+  "wishlistCount_many",
+  "wishlistCount_other",
 ]);
 
 const now = new Date();
@@ -139,7 +143,10 @@ const isHolidaySeason =
               class="mt-2 text-xs text-amber-200/80 empty:hidden"
             />
           </div>
-          <span class="hidden shrink-0 text-xs text-zinc-500 sm:block">
+          <span
+            data-wishlist-count
+            class="hidden shrink-0 text-xs text-zinc-500 sm:block"
+          >
             {t("wishlistCount", { count: openCount })}
           </span>
         </div>
@@ -153,7 +160,7 @@ const isHolidaySeason =
         </div>
       </div>
 
-      <ul class="mt-8 space-y-3">
+      <ul data-wishlist-list class="mt-8 space-y-3">
         {
           items.map((item, index) => (
             <li

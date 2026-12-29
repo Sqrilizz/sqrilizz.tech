@@ -110,10 +110,13 @@ if (root) {
       days === 0 ? strings.wishlistBirthdayToday : plural("wishlistBirthday", days);
   }
 
+  const list = root.querySelector("[data-wishlist-list]");
+  const countLabel = root.querySelector("[data-wishlist-count]");
   const cards = new Map(
     [...root.querySelectorAll("[data-wish]")].map((card) => [
       card.dataset.wish,
       {
+        node: card,
         price: card.dataset.price ? Number(card.dataset.price) : null,
         pooled: card.hasAttribute("data-pooled"),
         pool: EMPTY_POOL,
@@ -263,6 +266,20 @@ if (root) {
       } else if (own) render(id, "mine", { expiresAt: entry.expiresAt, message });
       else if (entry) render(id, "taken", { name: entry.name, message });
       else render(id, "free", { message });
+    }
+
+    if (list) {
+      const ordered = [...cards.entries()].sort(
+        ([a], [b]) => Number(gotIds.has(a)) - Number(gotIds.has(b)),
+      );
+      for (const [, card] of ordered) list.append(card.node);
+    }
+    if (countLabel) {
+      const open = [...cards.keys()].filter((id) => !gotIds.has(id)).length;
+      const key = `wishlistCount_${pluralRules.select(open)}`;
+      countLabel.textContent = fill(strings[key] ?? strings.wishlistCount_other, {
+        count: open,
+      });
     }
   }
 
