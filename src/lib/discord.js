@@ -48,16 +48,8 @@ export function getActivityImageUrl(activity, type = "large", size = 64) {
   if (!imageKey) return null;
 
   if (imageKey.startsWith("mp:external/")) {
-    const parts = imageKey.split("/");
-    const protocolIndex = parts.findIndex(
-      (part) => part === "https" || part === "http",
-    );
-    if (protocolIndex !== -1) {
-      const protocol = parts[protocolIndex];
-      const urlParts = parts.slice(protocolIndex + 1);
-      return `${protocol}://${urlParts.join("/")}`;
-    }
-    return null;
+    const proxied = imageKey.slice("mp:".length);
+    return `https://media.discordapp.net/${proxied}?width=${size}&height=${size}`;
   }
 
   if (imageKey.startsWith("http://") || imageKey.startsWith("https://")) {

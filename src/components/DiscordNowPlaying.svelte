@@ -92,11 +92,7 @@
     activity = mainActivity;
 
     if (mainActivity) {
-      let imageUrl = getActivityImageUrl(mainActivity, "large", 128);
-      if (imageUrl?.includes("pd.premid.app")) {
-        imageUrl = `https://wsrv.nl/?url=${encodeURIComponent(imageUrl)}&w=128&h=128&fit=cover`;
-      }
-      activityImage = imageUrl;
+      activityImage = getActivityImageUrl(mainActivity, "large", 128);
     } else {
       activityImage = null;
     }
@@ -315,6 +311,7 @@
           height="48"
           loading="lazy"
           class="h-12 w-12 rounded-lg bg-zinc-800 object-cover"
+          onerror={() => (activityImage = null)}
         />
       {:else}
         <div
