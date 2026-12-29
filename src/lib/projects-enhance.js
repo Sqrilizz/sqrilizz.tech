@@ -1,3 +1,5 @@
+import { renderDitherCovers } from "./dither-covers.js";
+
 document.addEventListener(
   "error",
   (event) => {
@@ -21,6 +23,8 @@ for (const track of document.querySelectorAll("[data-marquee]")) {
   track.append(...copies);
   track.classList.add(`animate-marquee-${track.dataset.marquee}`);
 }
+
+renderDitherCovers();
 
 const ACTIVE_CLASSES = ["border-zinc-600", "bg-zinc-800", "text-zinc-100"];
 const INACTIVE_CLASSES = ["border-zinc-800", "text-zinc-400"];
