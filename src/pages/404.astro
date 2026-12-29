@@ -19,11 +19,18 @@ const quipIndex = Math.floor(Math.random() * QUIPS.length);
 >
   <main class="relative flex min-h-screen items-center overflow-hidden px-6 py-20">
     <div aria-hidden="true" class="pointer-events-none absolute inset-0">
-      <img
-        src="/404.gif"
-        alt=""
+      <video
+        autoplay
+        muted
+        loop
+        playsinline
+        disablepictureinpicture
+        preload="auto"
         class="h-full w-full object-cover opacity-45 motion-reduce:hidden"
-      />
+      >
+        <source src="/404.webm" type="video/webm" />
+        <source src="/404.mp4" type="video/mp4" />
+      </video>
       <div
         class="absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/85 to-zinc-950/35"
       >

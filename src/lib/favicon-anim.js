@@ -1,6 +1,6 @@
 const FRAME_SIZE = 64;
 const FRAME_MS = 80;
-const SPRITE_URL = "/favicon-sprite.png";
+const SPRITE_URL = "/favicon-sprite.webp";
 
 const prefersReducedMotion = window.matchMedia?.(
   "(prefers-reduced-motion: reduce)",

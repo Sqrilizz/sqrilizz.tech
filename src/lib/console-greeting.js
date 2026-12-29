@@ -56,7 +56,7 @@ export function printConsoleGreeting() {
     load: (url, height = 100, width = null) => printImage(url, height, width),
   });
 
-  printImage(`${window.location.origin}/console.jpg`, 260).then(() => {
+  printImage(`${window.location.origin}/console.webp`, 260).then(() => {
     console.log(
       "%c sqrilizz %c developer in tallinn · github.com/Sqrilizz ",
       "background:#10b981;color:#09090b;font-weight:700;padding:3px 7px;border-radius:4px 0 0 4px",
