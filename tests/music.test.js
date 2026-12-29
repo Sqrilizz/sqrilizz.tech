@@ -33,6 +33,8 @@ describe("synced lyrics", () => {
       index: -1,
       line: null,
       progress: 0,
+      wordIndex: -1,
+      wordProgress: 0,
     });
 
     const early = lyricStateAt(lines, start, at(3));
@@ -61,6 +63,38 @@ describe("synced lyrics", () => {
     const state = lyricStateAt(lines, start, start + 1000, start + 180_000);
     assert.equal(state.index, 0);
     assert.ok(Math.abs(state.progress - (1 + LYRIC_LEAD_SECONDS) / 4) < 0.0001);
+  });
+
+  test("tracks exact word timings when a provider returns them", () => {
+    const lines = [
+      {
+        t: 10,
+        end: 12,
+        text: "Look at the stars",
+        words: [
+          { text: "Look", start: 10, end: 10.5 },
+          { text: "at", start: 10.5, end: 10.8 },
+          { text: "the", start: 10.8, end: 11.1 },
+          { text: "stars", start: 11.1, end: 12 },
+        ],
+      },
+    ];
+    const start = 1_000_000;
+    const stateAt = (seconds) =>
+      lyricStateAt(lines, start, start + seconds * 1000);
+
+    const first = stateAt(10.25);
+    assert.equal(first.index, 0);
+    assert.equal(first.wordIndex, 0);
+    assert.ok(first.wordProgress > 0.75 && first.wordProgress < 0.85);
+
+    const third = stateAt(10.9);
+    assert.equal(third.wordIndex, 2);
+    assert.ok(third.wordProgress > 0.8 && third.wordProgress < 0.9);
+
+    const done = stateAt(12.5);
+    assert.equal(done.wordIndex, 3);
+    assert.equal(done.wordProgress, 1);
   });
 
   test("pickTrack keeps the track end timestamp", () => {

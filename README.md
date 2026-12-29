@@ -135,13 +135,23 @@ curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
 
 ## Tests
 
-`npm test` runs `node --test tests/*.test.js`: the guestbook, wishlist and
-Telegram webhook handlers against an in-process fake of the Upstash REST
-API (`tests/helpers/fake-kv.js`), with Telegram and raid asset calls captured
-by a stubbed `fetch`. Nothing touches real KV or Telegram. `npm run verify`
-runs the Prettier check, ESLint, `astro check`, the tests, the build and the
-bundle budget check; the same command runs in GitHub Actions on every push
-and pull request.
+`npm test` runs `node --test tests/*.test.js`: the guestbook, wishlist,
+lyrics and Telegram webhook handlers against an in-process fake of the
+Upstash REST API (`tests/helpers/fake-kv.js`), with upstream lyrics,
+Telegram and raid asset calls captured by a stubbed `fetch`. Nothing touches
+real KV or Telegram. `npm run verify` runs the Prettier check, ESLint,
+`astro check`, the tests, the build and the bundle budget check; the same
+command runs in GitHub Actions on every push and pull request.
+
+## Now playing and lyrics
+
+`/api/lyrics` proxies lyrics server-side and caches the normalized result in
+KV. It asks LiriQo for the best available sync level (word/syllable timing
+from Apple Music, KuGou, QQ Music and others) and falls back to LRCLIB
+line-synced LRC. The browser cache in `localStorage` holds normalized lines
+for 12 hours. Word-timed lines fill each word at its native start/end and
+move the bouncing ball across words; line-only sources interpolate progress
+across the active line.
 
 ## Icon sprite
 
@@ -178,8 +188,8 @@ src/
   config/       contact email, certificates, wishlist items
   integrations/ build hooks (prune-icon-sprite)
   styles/       global.css (old index.css + reveal/roles/confetti keyframes)
-api/            Vercel Functions (guestbook, wishlist, telegram-webhook, visitor, not-found, github projects/commits)
-api/_lib/       helpers shared by the functions (Turnstile, moderation, client IP, Telegram, wishlist store)
+api/            Vercel Functions (guestbook, wishlist, lyrics, telegram-webhook, visitor, not-found, github projects/commits)
+api/_lib/       helpers shared by the functions (Turnstile, moderation, client IP, Telegram, wishlist/guestbook stores, troll)
 public/         static assets (fonts, certificates, icons, images)
 ```
 

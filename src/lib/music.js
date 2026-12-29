@@ -45,7 +45,7 @@ export function pickTrack(presence) {
   };
 }
 
-const CACHE_PREFIX = "sqrilizz:lyrics:";
+const CACHE_PREFIX = "sqrilizz:lyrics:v2:";
 const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 
 const normalize = (value) =>
@@ -60,18 +60,18 @@ function readCache(key) {
     const raw = localStorage.getItem(CACHE_PREFIX + key);
     if (!raw) return null;
     const entry = JSON.parse(raw);
-    if (!entry?.synced || Date.now() - entry.t > CACHE_TTL_MS) return null;
-    return entry.synced;
+    if (!entry?.data || Date.now() - entry.t > CACHE_TTL_MS) return null;
+    return entry.data;
   } catch {
     return null;
   }
 }
 
-function writeCache(key, synced) {
+function writeCache(key, data) {
   try {
     localStorage.setItem(
       CACHE_PREFIX + key,
-      JSON.stringify({ t: Date.now(), synced }),
+      JSON.stringify({ t: Date.now(), data }),
     );
   } catch {}
 }
@@ -120,42 +120,7 @@ export function parseSyncedLyrics(raw) {
   return lines;
 }
 
-function pickResult(results, song, artist) {
-  if (!Array.isArray(results) || !results.length) return null;
-
-  const wantTrack = normalize(song);
-  const wantArtist = normalize(artist);
-
-  return (
-    results
-      .map((item) => {
-        const trackMatch = wantTrack && normalize(item.trackName) === wantTrack;
-        const artistMatch =
-          wantArtist && normalize(item.artistName) === wantArtist;
-        return {
-          item,
-          trackMatch,
-          score: (trackMatch ? 2 : 0) + (artistMatch ? 1 : 0),
-        };
-      })
-      .filter((entry) => entry.trackMatch)
-      .sort((a, b) => b.score - a.score)[0]?.item || null
-  );
-}
-
-async function fetchLyrics({ song, artist }, signal) {
-  const params = new URLSearchParams({ track_name: song });
-  if (artist) params.set("artist_name", artist);
-
-  const response = await fetch(`https://lrclib.net/api/search?${params}`, {
-    signal,
-  });
-  if (!response.ok) return null;
-
-  return pickResult(await response.json(), song, artist);
-}
-
-const MISS_CACHE_PREFIX = "sqrilizz:lyrics-miss:";
+const MISS_CACHE_PREFIX = "sqrilizz:lyrics-miss:v2:";
 const MISS_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 
 function hasMissCache(key) {
@@ -174,31 +139,44 @@ function writeMissCache(key) {
   } catch {}
 }
 
-export async function loadSyncedLyrics(track, signal) {
+export async function loadLyrics(track, signal) {
   const song = track?.song;
   const artist = track?.artist;
-  if (!song) return [];
+  if (!song) return { lines: [], source: null };
 
   const key = `${normalize(artist)}:${normalize(song)}`;
   const cached = readCache(key);
-  if (cached) return parseSyncedLyrics(cached);
-  if (hasMissCache(key)) return [];
+  if (cached) return cached;
+  if (hasMissCache(key)) return { lines: [], source: null };
 
-  const result = await fetchLyrics({ song, artist }, signal);
-  const synced = result?.syncedLyrics || "";
-  if (!synced) {
+  const params = new URLSearchParams({ song });
+  if (artist) params.set("artist", artist);
+
+  const response = await fetch(`/api/lyrics?${params}`, { signal });
+  if (!response.ok) return { lines: [], source: null };
+
+  const payload = await response.json();
+  const lines = Array.isArray(payload?.lines) ? payload.lines : [];
+  const result = { lines, source: payload?.source || null };
+  if (!lines.length) {
     writeMissCache(key);
-    return [];
+    return result;
   }
-  writeCache(key, synced);
-  return parseSyncedLyrics(synced);
+  writeCache(key, result);
+  return result;
 }
 
 export const LYRIC_LEAD_SECONDS = 0.15;
 
 export function lyricStateAt(lines, start, now = Date.now(), trackEnd = null) {
   if (!lines.length || !start) {
-    return { index: -1, line: null, progress: 0 };
+    return {
+      index: -1,
+      line: null,
+      progress: 0,
+      wordIndex: -1,
+      wordProgress: 0,
+    };
   }
 
   const elapsed = (now - start) / 1000 + LYRIC_LEAD_SECONDS;
@@ -207,7 +185,15 @@ export function lyricStateAt(lines, start, now = Date.now(), trackEnd = null) {
     if (lines[cursor].t > elapsed) break;
     index = cursor;
   }
-  if (index < 0) return { index: -1, line: null, progress: 0 };
+  if (index < 0) {
+    return {
+      index: -1,
+      line: null,
+      progress: 0,
+      wordIndex: -1,
+      wordProgress: 0,
+    };
+  }
 
   const line = lines[index];
   const nextTime =
@@ -217,5 +203,31 @@ export function lyricStateAt(lines, start, now = Date.now(), trackEnd = null) {
   const span = nextTime > line.t ? nextTime - line.t : 1;
   const progress = Math.max(0, Math.min(1, (elapsed - line.t) / span));
 
-  return { index, line, progress };
+  let wordIndex = -1;
+  let wordProgress = 0;
+  const words = line.words;
+  if (Array.isArray(words) && words.length > 0) {
+    wordIndex = 0;
+    for (let cursor = 0; cursor < words.length; cursor += 1) {
+      if (Number(words[cursor].start) <= elapsed) wordIndex = cursor;
+      else break;
+    }
+    const word = words[wordIndex];
+    const wordStart = Number(word?.start);
+    const wordEnd = Number(word?.end);
+    if (
+      Number.isFinite(wordStart) &&
+      Number.isFinite(wordEnd) &&
+      wordEnd > wordStart
+    ) {
+      wordProgress = Math.max(
+        0,
+        Math.min(1, (elapsed - wordStart) / (wordEnd - wordStart)),
+      );
+    } else {
+      wordProgress = elapsed >= (wordEnd ?? wordStart) ? 1 : 0;
+    }
+  }
+
+  return { index, line, progress, wordIndex, wordProgress };
 }

@@ -7,7 +7,7 @@
     getActivityImageUrl,
     getMainActivity,
   } from "../lib/discord.js";
-  import { loadSyncedLyrics, lyricStateAt, pickTrack } from "../lib/music.js";
+  import { loadLyrics, lyricStateAt, pickTrack } from "../lib/music.js";
   import { iconSvg } from "../lib/client-icons.js";
 
   let { strings } = $props();
@@ -23,6 +23,7 @@
   let spotify = $state(null);
   let track = $state(null);
   let lines = $state([]);
+  let lyricsSource = $state(null);
   let nowTs = $state(Date.now());
 
   const lyricState = $derived(
@@ -50,6 +51,25 @@
   });
 
   const activeWordViews = $derived.by(() => {
+    const timedWords = lyricState.line?.words;
+    if (Array.isArray(timedWords) && timedWords.length > 0) {
+      const ballIndex = Math.max(lyricState.wordIndex, 0);
+      return timedWords.map((word, index) => {
+        const fill =
+          index < ballIndex
+            ? 1
+            : index > ballIndex
+              ? 0
+              : lyricState.wordProgress;
+        return {
+          text: word.text,
+          index,
+          clip: `inset(0 ${(1 - fill) * 100}% 0 0)`,
+          ball: index === ballIndex,
+        };
+      });
+    }
+
     if (!activeWords.length) return [];
     let ballIndex = activeWords.findIndex((word) => lyricProgress < word.end);
     if (ballIndex === -1) ballIndex = activeWords.length - 1;
@@ -61,10 +81,10 @@
           ? Math.max(0, Math.min(1, (lyricProgress - word.start) / span))
           : 1;
       return {
-        ...word,
+        text: word.text,
+        index: word.index,
         clip: `inset(0 ${(1 - fill) * 100}% 0 0)`,
         ball: word.index === ballIndex,
-        ballLeft: `calc(${fill * 100}% - 3px)`,
       };
     });
   });
@@ -153,6 +173,7 @@
     if (!song) {
       attemptedLyricsKey = "";
       lines = [];
+      lyricsSource = null;
       return;
     }
 
@@ -160,13 +181,17 @@
     if (lyricsKey === attemptedLyricsKey) return;
     attemptedLyricsKey = lyricsKey;
     lines = [];
+    lyricsSource = null;
 
     const controller = new AbortController();
     let cancelled = false;
 
-    loadSyncedLyrics({ song, artist }, controller.signal)
-      .then((loaded) => {
-        if (!cancelled) lines = loaded;
+    loadLyrics(track, controller.signal)
+      .then(({ lines: loaded, source }) => {
+        if (!cancelled) {
+          lines = loaded;
+          lyricsSource = source;
+        }
       })
       .catch(() => {});
 
@@ -416,15 +441,25 @@
         {@html iconSvg("music-2", 12)}
         {strings.nowPlaying}
       </span>
-      <a
-        href={geniusUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="ml-auto inline-flex items-center gap-0.5 text-xs text-zinc-500 transition-colors hover:text-zinc-300"
-      >
-        genius
-        {@html iconSvg("arrow-up-right", 10)}
-      </a>
+      <div class="ml-auto flex items-center gap-2">
+        {#if lyricsSource}
+          <span
+            class="max-w-[90px] truncate text-[10px] text-zinc-600"
+            title={lyricsSource}
+          >
+            {lyricsSource}
+          </span>
+        {/if}
+        <a
+          href={geniusUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-0.5 text-xs text-zinc-500 transition-colors hover:text-zinc-300"
+        >
+          genius
+          {@html iconSvg("arrow-up-right", 10)}
+        </a>
+      </div>
     </div>
 
     <p class="mt-2 truncate text-center text-xs text-zinc-400">
@@ -452,7 +487,7 @@
                 class="flex flex-wrap content-center items-center justify-center gap-x-[0.28em] overflow-hidden text-center text-[13px] font-medium leading-[17px]"
               >
                 <span class="sr-only">{activeLine}</span>
-                {#each activeWordViews as word (word.index)}
+                {#each activeWordViews as word (`${activeIndex}-${word.index}`)}
                   <span class="relative inline-block" aria-hidden="true">
                     <span class="text-zinc-500">{word.text}</span>
                     <span
@@ -465,7 +500,7 @@
                       <span
                         aria-hidden="true"
                         class="lyric-ball absolute -bottom-px h-1.5 w-1.5 rounded-full bg-zinc-100 shadow-[0_0_8px_rgba(244,244,245,0.8)]"
-                        style="left: {word.ballLeft}"
+                        style="left: calc(50% - 3px)"
                       ></span>
                     {/if}
                   </span>

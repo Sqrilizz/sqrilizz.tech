@@ -399,16 +399,16 @@ html.reveal-io .reveal.in {
 }
 
 .lyric-ball {
-  transition: left 100ms linear;
-  animation: lyric-ball 0.9s ease-in-out infinite alternate;
+  animation: lyric-ball 0.45s ease-in-out infinite;
 }
 
 @keyframes lyric-ball {
-  from {
+  0%,
+  100% {
     transform: translateY(0);
   }
-  to {
-    transform: translateY(-2px);
+  45% {
+    transform: translateY(-4px);
   }
 }
 

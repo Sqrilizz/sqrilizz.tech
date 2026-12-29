@@ -12,6 +12,7 @@ const LOCAL_API_MODULES = {
   "/api/github-commits": "./api/github-commits.js",
   "/api/wishlist": "./api/wishlist.js",
   "/api/telegram-webhook": "./api/telegram-webhook.js",
+  "/api/lyrics": "./api/lyrics.js",
 };
 
 function loadServerEnv(mode) {
