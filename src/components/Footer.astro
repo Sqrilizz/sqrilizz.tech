@@ -4,6 +4,13 @@ import Icon from "./Icon.astro";
 const { lang, t, enPath, ruPath } = Astro.props;
 
 const now = new Date();
+const year = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Europe/Tallinn",
+  year: "numeric",
+}).format(now);
+const buildDate = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/Tallinn",
+}).format(now);
 const isJanuary = now.getMonth() === 0;
 const guessSeason = now.getMonth() === 11 || (isJanuary && now.getDate() <= 15);
 const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -19,7 +26,7 @@ const days = Math.max(
 <footer class="border-t border-zinc-900 py-8 px-6">
   <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-3">
-      <span class="text-sm text-zinc-400">sqrilizz · {now.getFullYear()}</span>
+      <span class="text-sm text-zinc-400">sqrilizz · {year}</span>
 
       <span class="flex items-center gap-1 text-xs">
         <a
@@ -105,7 +112,7 @@ const days = Math.max(
     />
     <div class="flex items-center gap-3">
       <span class="text-[11px] text-zinc-600">
-        {t("builtAt")} {now.toISOString().slice(0, 10)}
+        {t("builtAt")} {buildDate}
       </span>
       <button
         type="button"
